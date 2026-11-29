@@ -6,7 +6,7 @@
 两件事：
   A. 站点筛选：把底仓的站点拉下来，删掉全部 4K，只留名字含「秒播」或「APP」的。
   B. 补分类：影视仓首页头部那排分类是「当前源自带的 class」，秒播/APP 源只有几类，
-     所以从所有单仓里收集纯采集站（type 0/1），挑类目多、响应快、没有伦理/擦边类目的
+     所以从所有单仓里收集纯采集站（type 0/1），挑类目多、响应快、没有伦理/理论片类目的
      放到 sites 最前面，首页分类就多了。
 
 为什么不能直接改多仓子仓：子仓内容是对方站点的，我们改不了，只能自己拉下来重组。
@@ -30,7 +30,8 @@ NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
 
-BANNED_CLASS = ("伦理", "擦边", "三级", "写真", "两性", "4k", "网盘", "磁力", "网赚")
+BANNED_CLASS = ("伦理", "理论片", "擦边", "三级", "写真", "两性", "福利", "情色", "成人",
+                "4k", "网盘", "磁力", "网赚")
 CMS_MIN_CLASSES = 12
 CMS_MAX_ELAPSED_MS = 1500
 CMS_PICK = 3
@@ -296,7 +297,16 @@ def pick_cms_sources(verdicts):
         with ThreadPoolExecutor(max_workers=8) as ex:
             rows = [r for r in ex.map(lambda s: check(s, 10, 2500), uniq) if r]
     rows.sort(key=lambda r: (-r["class_count"], r["elapsed_ms"]))
-    picked = rows[:CMS_PICK]
+    # 同一套类目的站（同一家采集只是域名不同）只留一个，别在首页刷三个一样的分类条
+    picked, seen_sig = [], set()
+    for r in rows:
+        sig = "|".join(sorted(r["class_names"]))
+        if sig in seen_sig:
+            continue
+        seen_sig.add(sig)
+        picked.append(r)
+        if len(picked) >= CMS_PICK:
+            break
     for r in picked:
         print("[cms] 选中 %s：%d 个类目，%dms" % (r.get("name"), r["class_count"], r["elapsed_ms"]))
     return picked
