@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-聚玩盒子单仓采集 -> 影视仓「多仓」配置
+聚玩盒子单仓 -> 影视仓「只要秒播 + APP」的精简配置
 
-多仓格式（父配置只是一份清单，每个子项各带自己的 spider）：
-    {"urls": [{"url": "https://x.json", "name": "幸福年年"}, ...]}
-导入后在 App 里选择线路即可，某条线路坏了不影响其它线路。
+为什么要合成一个仓：多仓模式下子仓内容是对方站点的，我们改不了；
+要按站点名删 4K、只留秒播/APP，就必须把站点拉下来自己筛，再带上这个仓的 spider。
 
-流程：
-  1. 抓 http://juwanhezi.com/jsonlist（首屏 + ajax 翻页），取 name / url / data-status / data-speed
-  2. 只留 data-status=0（站点自检正常）且名称/地址不含网盘、猫眼等关键词的线路
-  3. 逐条拉取子配置并预检：
-       - 必须能解析出 sites（脏 JSON 先做一次清洗）
-       - 站点里网盘类占比 > 20% 的整仓剔除
-       - 带 spider 的，jar 必须实测能下载（Range 0-2047 + PK 头），否则剔除
-         （这类仓选中后就是「jar 加载失败」）
-  4. 按站点自检速度排序，写 output/tvbox.json + output/summary.json
+规则：
+  1. 抓 http://juwanhezi.com/jsonlist（首屏 + ajax 翻页）
+  2. 只留 data-status=0（自检正常）、名称/地址不含网盘猫眼等关键词的线路
+  3. 逐条选「基准仓」，要求：
+       - spider jar 实测可下载（Range 0-2047 + PK 文件头）
+       - 站点里网盘类占比 <= 20%
+       - 站点名带 4K 的一律丢掉
+       - 只保留站点名里含「秒播」或「APP」的（不区分大小写）
+       - 过滤后「秒播」和「APP」两类都有、且条数最多的仓胜出
+  4. 输出：spider 用该仓的 jar，sites 用过滤后的站点；顺带出一个 APP 专版
 """
 import datetime
 import json
@@ -89,8 +89,8 @@ def collect_list():
 
 
 def strip_json_noise(text):
-    """尽量把脏配置洗成合法 JSON：去 BOM、注释、字符串内裸换行、尾逗号。"""
-    text = text.lstrip("\ufeff").strip()
+    """把脏配置洗成合法 JSON：去 BOM、注释、字符串内裸换行、尾逗号。"""
+    text = text.lstrip(chr(0xFEFF)).strip()
     out, i, n, in_str, esc = [], 0, len(text), False, False
     while i < n:
         ch = text[i]
@@ -98,16 +98,16 @@ def strip_json_noise(text):
             if esc:
                 out.append(ch)
                 esc = False
-            elif ch == "\\":
+            elif ch == chr(92):
                 out.append(ch)
                 esc = True
             elif ch == '"':
                 out.append(ch)
                 in_str = False
-            elif ch in "\r\n":
-                out.append("\\n")
-            elif ch == "\t":
-                out.append("\\t")
+            elif ch in (chr(13), chr(10)):
+                out.append(chr(92) + "n")
+            elif ch == chr(9):
+                out.append(chr(92) + "t")
             else:
                 out.append(ch)
             i += 1
@@ -118,7 +118,7 @@ def strip_json_noise(text):
             i += 1
             continue
         if text.startswith("//", i):
-            j = text.find("\n", i)
+            j = text.find(chr(10), i)
             i = n if j < 0 else j
             continue
         if text.startswith("/*", i):
@@ -127,17 +127,17 @@ def strip_json_noise(text):
             continue
         out.append(ch)
         i += 1
-    text = "".join(out)
-    res, k, m = [], 0, len(text)
+    joined = "".join(out)
+    res, k, m = [], 0, len(joined)
     while k < m:
-        if text[k] == ",":
+        if joined[k] == ",":
             j = k + 1
-            while j < m and text[j] in " \t\r\n":
+            while j < m and joined[j] in (chr(32), chr(9), chr(13), chr(10)):
                 j += 1
-            if j < m and text[j] in "}]":
+            if j < m and joined[j] in "}]":
                 k += 1
                 continue
-        res.append(text[k])
+        res.append(joined[k])
         k += 1
     return "".join(res)
 
@@ -173,7 +173,7 @@ def jar_ok(url, timeout=12):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA, "Range": "bytes=0-2047"})
         with urllib.request.urlopen(req, timeout=timeout, context=NO_VERIFY) as r:
-            return r.status in (200, 206) and r.read(2048)[:4] == b"PK\x03\x04"
+            return r.status in (200, 206) and r.read(4) == b"PK" + bytes([3, 4])
     except Exception:
         return False
 
@@ -183,7 +183,19 @@ def blocked(blob, kws):
     return any(k and k in low for k in kws)
 
 
-def probe(entry, kws, bad_jar_hints=()):
+def is_fourk(site):
+    return "4k" in str(site.get("name") or "").lower()
+
+
+def is_miaobo(site):
+    return "秒播" in str(site.get("name") or "")
+
+
+def is_app(site):
+    return "app" in str(site.get("name") or "").lower()
+
+
+def evaluate(entry, kws, bad_jar_hints):
     data = load_config(entry["url"])
     if not data:
         return dict(entry, reason="配置不可解析（加密或非 JSON）")
@@ -195,14 +207,31 @@ def probe(entry, kws, bad_jar_hints=()):
     if nd and nd / len(sites) > 0.2:
         return dict(entry, reason="网盘类站点 %d/%d" % (nd, len(sites)))
     spider = str(data.get("spider") or "").split(";md5;")[0].strip()
-    if spider:
-        spider = abs_ref(spider, entry["url"])
-        if any(h and h in spider.lower() for h in bad_jar_hints):
-            return dict(entry, reason="jar 会弹「非原版 App」提示")
-        if not jar_ok(spider):
-            return dict(entry, reason="spider jar 不可下载")
-    return dict(entry, sites=len(sites),
-                drpy=sum(1 for x in sites if str(x.get("type")) == "3"), spider=spider)
+    if not spider:
+        return dict(entry, reason="没有 spider，站点跑不起来")
+    spider = abs_ref(spider, entry["url"])
+    if any(h and h in spider.lower() for h in bad_jar_hints):
+        return dict(entry, reason="jar 会弹「非原版 App」提示")
+    if not jar_ok(spider):
+        return dict(entry, reason="spider jar 不可下载")
+
+    kept = [s for s in sites if not is_fourk(s) and (is_miaobo(s) or is_app(s))]
+    data["sites"] = kept
+    return dict(entry, spider=spider, config=data, sites=len(sites), kept=len(kept),
+                miaobo=sum(1 for s in kept if is_miaobo(s)),
+                app=sum(1 for s in kept if is_app(s)),
+                dropped_4k=sum(1 for s in sites if is_fourk(s)))
+
+
+def write_config(path, spider, data, sites):
+    out = {"spider": spider}
+    for key in ("parses", "flags", "rules", "wallpaper", "logo"):
+        if data.get(key):
+            out[key] = data[key]
+    out["sites"] = sites
+    if data.get("lives"):
+        out["lives"] = data["lives"]
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 
 def main():
@@ -224,31 +253,55 @@ def main():
     print("[list] 共 %d 条线路，自检正常且非网盘 %d 条" % (len(entries), len(uniq)))
 
     with ThreadPoolExecutor(max_workers=12) as ex:
-        verdicts = list(ex.map(lambda e: probe(e, kws, bad_jars), uniq))
+        verdicts = list(ex.map(lambda e: evaluate(e, kws, bad_jars), uniq))
 
-    ok = [v for v in verdicts if "reason" not in v]
-    bad = [v for v in verdicts if "reason" in v]
-    ok.sort(key=lambda v: v["speed"])
-    print("[probe] 通过 %d 条，剔除 %d 条" % (len(ok), len(bad)))
+    ok = [v for v in verdicts if "reason" not in v and v["kept"] > 0]
+    bad = [v for v in verdicts if "reason" in v or v["kept"] == 0]
+    for v in verdicts:
+        if "reason" not in v and v["kept"] == 0:
+            v["reason"] = "过滤后没有秒播/APP 站点"
+
+    both = [v for v in ok if v["miaobo"] and v["app"]]
+    both.sort(key=lambda v: (-v["kept"], v["speed"]))
+    pool = both or ok
+    if not pool:
+        print("[err] 没有可用基准仓")
+        return 1
+    best = pool[0]
 
     os.makedirs("output", exist_ok=True)
-    json.dump({"urls": [{"url": v["url"], "name": v["name"]} for v in ok]},
-              open("output/tvbox.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    write_config("output/tvbox.json", best["spider"], best["config"], best["config"]["sites"])
+
+    appv = sorted([v for v in ok if v["app"]], key=lambda v: (-v["app"], v["speed"]))
+    variants = []
+    if appv:
+        a = appv[0]
+        a_sites = [s for s in a["config"]["sites"] if is_app(s)]
+        write_config("output/tvbox-app.json", a["spider"], a["config"], a_sites)
+        variants.append({"file": "output/tvbox-app.json", "base": a["url"],
+                         "name": a["name"], "sites": len(a_sites)})
 
     summary = {
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "format": "多仓（urls 列表）",
+        "format": "单仓（仅秒播 + APP 站点，已删 4K）",
         "list_url": LIST_URL,
         "listed": len(entries),
         "normal_non_netdisk": len(uniq),
-        "kept": len(ok),
-        "dropped": len(bad),
-        "items": [{"name": v["name"], "url": v["url"], "speed_ms": v["speed"],
-                   "sites": v["sites"], "drpy": v["drpy"], "spider": v["spider"]} for v in ok],
+        "candidates": len(ok),
+        "chosen": {"name": best["name"], "url": best["url"], "spider": best["spider"],
+                   "sites_total": best["sites"], "kept": best["kept"],
+                   "miaobo": best["miaobo"], "app": best["app"],
+                   "dropped_4k": best["dropped_4k"]},
+        "variants": variants,
+        "ranking": [{"name": v["name"], "url": v["url"], "kept": v["kept"],
+                     "miaobo": v["miaobo"], "app": v["app"],
+                     "dropped_4k": v["dropped_4k"], "speed_ms": v["speed"]} for v in
+                    sorted(ok, key=lambda v: -v["kept"])],
         "rejected": [{"name": v["name"], "url": v["url"], "reason": v["reason"]} for v in bad],
     }
     json.dump(summary, open("output/summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print("[out] %d 个单仓 -> output/tvbox.json" % len(ok))
+    print("[out] 基准仓 %s：%d 条（秒播 %d / APP %d，删 4K %d）"
+          % (best["name"], best["kept"], best["miaobo"], best["app"], best["dropped_4k"]))
     return 0
 
 
