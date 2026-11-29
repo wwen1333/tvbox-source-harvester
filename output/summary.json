@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 11:16:05",
-  "run_seconds": 182.5,
+  "generated_at": "2026-11-29 11:25:09",
+  "run_seconds": 187.9,
   "thresholds": {
     "max_latency_ms": 800.0,
     "attempts": 2,
@@ -68,17 +68,17 @@
   "candidates": 1499,
   "blocked_by_keyword": 100,
   "tested": 1399,
-  "test_ok": 836,
-  "too_slow": 382,
-  "unreachable": 181,
+  "test_ok": 841,
+  "too_slow": 379,
+  "unreachable": 179,
   "untestable": 0,
-  "duplicate_or_slower": 362,
-  "dropped_by_spider": 304,
-  "kept_sites": 474,
-  "kept_lives": 23,
+  "duplicate_or_slower": 368,
+  "dropped_by_spider": 310,
+  "kept_sites": 473,
+  "kept_lives": 21,
   "type_breakdown": {
-    "1": 102,
-    "3": 371,
+    "1": 103,
+    "3": 369,
     "0": 1
   },
   "subscription": {
@@ -87,12 +87,13 @@
   },
   "status": "ok",
   "sanitize": {
-    "rule": "免 jar + 同 API 去重（忽略 http/https）",
-    "removed": 371,
+    "rule": "免 jar 站点 + 同 API 去重 + 可加载 spider",
+    "spider": "https://gh-proxy.com/https:/raw.githubusercontent.com/gaotianliuyun/gao/master/jar/pg.jar",
+    "removed": 369,
     "dropped_same_api": 48,
-    "kept_sites": 55,
+    "kept_sites": 56,
     "type_breakdown": {
-      "1": 54,
+      "1": 55,
       "0": 1
     }
   }
