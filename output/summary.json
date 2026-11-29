@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 10:21:30",
-  "run_seconds": 76.5,
+  "generated_at": "2026-11-29 10:40:42",
+  "run_seconds": 79.0,
   "thresholds": {
     "max_latency_ms": 800.0,
     "attempts": 2,
@@ -50,20 +50,20 @@
     ]
   },
   "candidates": 694,
-  "blocked_by_keyword": 77,
-  "tested": 617,
-  "test_ok": 122,
-  "too_slow": 88,
-  "unreachable": 407,
+  "blocked_by_keyword": 76,
+  "tested": 618,
+  "test_ok": 202,
+  "too_slow": 7,
+  "unreachable": 409,
   "untestable": 0,
-  "duplicate_or_slower": 42,
+  "duplicate_or_slower": 122,
   "dropped_by_spider": 0,
   "kept_sites": 80,
   "kept_lives": 2,
   "type_breakdown": {
-    "1": 24,
-    "0": 1,
-    "3": 55
+    "1": 15,
+    "3": 64,
+    "0": 1
   },
   "subscription": {
     "raw": "https://raw.githubusercontent.com/wwen1333/tvbox-source-harvester/main/output/tvbox.json",
