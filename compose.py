@@ -30,7 +30,6 @@ NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
 
-# 分类页里不想看到的类目（有这些就整个采集站不要）
 BANNED_CLASS = ("伦理", "擦边", "三级", "写真", "两性", "4k", "网盘", "磁力", "网赚")
 CMS_MIN_CLASSES = 12
 CMS_MAX_ELAPSED_MS = 1500
@@ -72,17 +71,20 @@ def collect_list():
     for page in range(2, 20):
         form = urllib.parse.urlencode({"page": "source", "type": "one", "action": "load",
                                        "paged": str(page), "append": "list-home"})
-        try:
-            req = urllib.request.Request(
-                AJAX_URL, data=form.encode(),
-                headers={"User-Agent": UA, "X-Requested-With": "XMLHttpRequest",
-                         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-                         "Referer": LIST_URL})
-            with urllib.request.urlopen(req, timeout=15, context=NO_VERIFY) as r:
-                more = parse_entries(r.read().decode("utf-8", "ignore"))
-        except Exception as e:
-            print("[list] page %d 失败: %s" % (page, e))
-            break
+        more = []
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(
+                    AJAX_URL, data=form.encode(),
+                    headers={"User-Agent": UA, "X-Requested-With": "XMLHttpRequest",
+                             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                             "Referer": LIST_URL})
+                with urllib.request.urlopen(req, timeout=15, context=NO_VERIFY) as r:
+                    more = parse_entries(r.read().decode("utf-8", "ignore"))
+                break
+            except Exception as e:
+                print("[list] page %d 第 %d 次失败: %s" % (page, attempt + 1, e))
+                time.sleep(1 + attempt)
         if not more:
             break
         entries.extend(more)
@@ -216,7 +218,6 @@ def evaluate(entry, kws, bad_jar_hints):
     if not jar_ok(spider):
         return dict(entry, reason="spider jar 不可下载")
 
-    # 没 jar、纯 CMS 的站点，用来凑首页分类
     cms = [dict(x) for x in sites
            if str(x.get("type") if x.get("type") is not None else "0") in ("0", "1")
            and str(x.get("api") or "").strip().lower().startswith(("http://", "https://"))
@@ -240,11 +241,16 @@ def cms_classes(api):
     for ac in ("class", "list"):
         url = base + (("" if "?" in base else "?") + "ac=" + ac)
         t0 = time.time()
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA})
-            with urllib.request.urlopen(req, timeout=8, context=NO_VERIFY) as r:
-                data = json.loads(r.read().decode("utf-8", "ignore"))
-        except Exception:
+        data = None
+        for attempt in range(2):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA})
+                with urllib.request.urlopen(req, timeout=8, context=NO_VERIFY) as r:
+                    data = json.loads(r.read().decode("utf-8", "ignore"))
+                break
+            except Exception:
+                time.sleep(0.6)
+        if not isinstance(data, dict):
             continue
         names = [str(c.get("type_name") or "").strip() for c in (data.get("class") or [])
                  if isinstance(c, dict)]
@@ -268,11 +274,9 @@ def pick_cms_sources(verdicts):
     if not uniq:
         return []
 
-    def check(s):
+    def check(s, min_classes, max_ms):
         names, ms = cms_classes(str(s.get("api")).strip())
-        if not names:
-            return None
-        if len(names) < CMS_MIN_CLASSES or ms > CMS_MAX_ELAPSED_MS:
+        if not names or len(names) < min_classes or ms > max_ms:
             return None
         low = " ".join(names).lower()
         if any(b in low for b in BANNED_CLASS):
@@ -286,7 +290,11 @@ def pick_cms_sources(verdicts):
         return out
 
     with ThreadPoolExecutor(max_workers=12) as ex:
-        rows = [r for r in ex.map(check, uniq) if r]
+        rows = [r for r in ex.map(lambda s: check(s, CMS_MIN_CLASSES, CMS_MAX_ELAPSED_MS), uniq) if r]
+    if not rows:
+        print("[cms] 严格条件没挑到，放宽到 >=10 类 / <=2500ms")
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            rows = [r for r in ex.map(lambda s: check(s, 10, 2500), uniq) if r]
     rows.sort(key=lambda r: (-r["class_count"], r["elapsed_ms"]))
     picked = rows[:CMS_PICK]
     for r in picked:
@@ -332,7 +340,6 @@ def main():
         if "reason" not in v and v["kept"] == 0:
             v["reason"] = "过滤后没有秒播/APP 站点"
 
-    # 首选：秒播 + APP 两类都有，条数最多
     both = [v for v in ok if v["miaobo"] and v["app"]]
     both.sort(key=lambda v: (-v["kept"], v["speed"]))
     pool = both or ok
@@ -350,7 +357,6 @@ def main():
     os.makedirs("output", exist_ok=True)
     write_config("output/tvbox.json", best["spider"], best["config"], main_sites)
 
-    # APP 专版：只留 APP 站点，取 APP 条数最多的仓
     appv = sorted([v for v in ok if v["app"]], key=lambda v: (-v["app"], v["speed"]))
     variants = []
     if appv:
