@@ -1,92 +1,242 @@
 {
-  "urls": [
+  "spider": "https://nos.netease.com/vcloud-statistic/nrtc/8273a7a3-e148-4d4c-ac7a-e3dbd5f020f9.png",
+  "parses": [
     {
-      "url": "http://150.158.52.248/tgyg/bbm.json",
-      "name": "幸福年年"
+      "name": "嗷呜",
+      "type": 0,
+      "url": "https://free.maccms.xyz?url="
     },
     {
-      "url": "http://47.96.82.41:5188/svip/svip.json",
-      "name": "软件小哥"
+      "name": "真帅",
+      "type": 0,
+      "url": "https://jx.77flv.cc/?url="
+    }
+  ],
+  "rules": [
+    {
+      "name": "cl",
+      "hosts": [
+        "magnet"
+      ],
+      "regex": [
+        "最 新",
+        "直 播",
+        "更 新"
+      ]
     },
     {
-      "url": "https://www.cttv.vip/ys/json/ctys.json",
-      "name": "刺桐娱乐"
+      "name": "火山嗅探",
+      "hosts": [
+        "huoshan.com"
+      ],
+      "regex": [
+        "item_id="
+      ]
     },
     {
-      "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json",
-      "name": "机缘巧盒凯弟1"
+      "name": "抖音嗅探",
+      "hosts": [
+        "douyin.com"
+      ],
+      "regex": [
+        "is_play_url="
+      ]
+    }
+  ],
+  "wallpaper": "http://127.0.0.1:9978/proxy?do=AowuWapper&mode=2",
+  "logo": "https://file.icve.com.cn/file_doc/945/35/EC508FBD046D33EC4832BB76B63B6C94.gif",
+  "sites": [
+    {
+      "name": "🚀┃韩剧┃秒播",
+      "key": "Hxq",
+      "type": 3,
+      "api": "csp_HxqAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
     },
     {
-      "url": "https://11405.kstore.space/xiaye/qk4k.json",
-      "name": "夏夏影视"
+      "name": "🚀┃瓜子┃秒播",
+      "key": "Guazi",
+      "type": 3,
+      "api": "csp_GuaziAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Guazi"
     },
     {
-      "url": "https://www.yingm.cc/dm/dm.json",
-      "name": "动漫专属"
+      "name": "🚀┃金牌┃秒播",
+      "key": "JinPai",
+      "type": 3,
+      "api": "csp_JinPaiAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
     },
     {
-      "url": "https://9763.kstore.vip/aowu.json",
-      "name": "嗷呜2线"
+      "name": "🚀┃秋天┃秒播",
+      "key": "NewGrV2",
+      "type": 3,
+      "api": "csp_NewGrV2Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "NewGrV2"
     },
     {
-      "url": "https://szyyds.cn/tv/x.json",
-      "name": "小马线路"
+      "name": "📦┃师兄┃APP",
+      "key": "AppV7Dsx",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Dsx"
     },
     {
-      "url": "https://9280.kstore.vip/aiwex.json",
-      "name": "王二小备用"
+      "name": "📦┃浮舟┃APP",
+      "key": "AppV7Fz",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Fz"
     },
     {
-      "url": "https://ztha.top/TVBox/thdjk.json",
-      "name": "挺好分享"
+      "name": "📦┃星野┃APP",
+      "key": "AppV7Xy",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xy"
     },
     {
-      "url": "https://9280.kstore.space/wex.json",
-      "name": "牛二线路"
+      "name": "📦┃织锦┃APP",
+      "key": "AppV7Zjdr",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Zjdr"
     },
     {
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
-      "name": "高天流云"
+      "name": "📦┃玄珠┃APP",
+      "key": "AppV7Xyz",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xyz"
     },
     {
-      "url": "https://9280.kstore.vip/newwex.json",
-      "name": "王二小（新）"
+      "name": "📦┃衔梦┃APP",
+      "key": "AppV7Xnm",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xnm"
     },
     {
-      "url": "http://xhztv.top/xhz",
-      "name": "小盒子单仓"
+      "name": "📦┃鸣泉┃APP",
+      "key": "AppV7Mtq",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Mtq"
     },
     {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json",
-      "name": "FongMI线路"
+      "name": "📦┃琳琅┃APP",
+      "key": "AppV7Llq",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Llq"
     },
     {
-      "url": "https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json",
-      "name": "健康家用"
+      "name": "📦┃衔石┃APP",
+      "key": "AppV7Xsz",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xsz"
     },
     {
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
-      "name": "香雅晴线"
+      "name": "📦┃星海┃APP",
+      "key": "AppV7Xhr",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xhr"
+    }
+  ],
+  "lives": [
+    {
+      "name": "Kimentanm",
+      "type": 0,
+      "url": "https://down.nigx.cn/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "playerType": 2
     },
     {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/box",
-      "name": "周J线路"
+      "name": "综合直播",
+      "type": 0,
+      "playerType": 2,
+      "url": "http://193.123.86.190:14888/TV/iptv.php",
+      "ua": "bingcha/1.1 (mianfeifenxiang) "
     },
     {
-      "url": "https://0.wudaozhe.net/5/x4.json",
-      "name": "X4菠菜园"
+      "key": "KafLive",
+      "name": "咖啡体育",
+      "type": 3,
+      "api": "csp_KafLiveAmns",
+      "playerType": 2
     },
     {
-      "url": "http://zhangqun1818.serv00.net/zq/api.json",
-      "name": "zhangqun1818"
+      "name": "虎牙一起看",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
     },
     {
-      "url": "https://clun.top/box.json",
-      "name": "Clun在线"
+      "name": "斗鱼一起看",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
     },
     {
-      "url": "https://zhangqun1818.serv00.net/zq/api.json",
-      "name": "老张线路"
+      "name": "B站直播",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
+    },
+    {
+      "name": "YY轮播",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "playerType": 2,
+      "timeout": 10,
+      "ua": "okHttp/Mod-1.5.0.0"
     }
   ]
 }
