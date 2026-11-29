@@ -30,9 +30,9 @@ NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
 
-# 只留一个字面“伦理片”的站还能忍（主流 31 类）；出现擦边/三级/写真这类就整站不要
+# 只留一个字面“伦理片”的站还能忍（主流 29~39 类）；出现擦边/三级/写真/里番这类就整站不要
 HARD_BANNED_CLASS = ("理论片", "擦边", "三级", "写真", "两性", "福利", "情色", "成人",
-                     "4k", "网盘", "磁力", "网赚")
+                     "里番", "4k", "网盘", "磁力", "网赚")
 CMS_MIN_CLASSES = 12
 CMS_MAX_ELAPSED_MS = 1500
 CMS_MIN_ITEMS = 10
