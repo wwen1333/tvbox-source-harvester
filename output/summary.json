@@ -1,68 +1,84 @@
 {
-  "generated_at": "2026-11-29 10:45:22",
-  "run_seconds": 88.5,
+  "generated_at": "2026-11-29 10:53:15",
+  "run_seconds": 105.1,
   "thresholds": {
     "max_latency_ms": 800.0,
     "attempts": 2,
     "probe_workers": 16
   },
   "manifests": {
-    "total": 20,
-    "ok": 11,
-    "failed": 9,
+    "total": 41,
+    "ok": 28,
+    "failed": 13,
     "failed_list": [
       {
-        "url": "http://mdxgh.tpddns.cn:9999/mdxgh",
+        "url": "http://box.ufuzi.com/tv/qq/短剧频道/api.json",
         "error": "URLError: <urlopen error timed out>"
       },
       {
-        "url": "http://pandown.pro/tvbox/tvbox.json",
-        "error": "URLError: <urlopen error timed out>"
+        "url": "http://fty.888484.xyz/tv",
+        "error": "JSON 解析失败"
       },
       {
-        "url": "http://肥猫.live",
+        "url": "http://hucongrong.web3v.work/风水/fxz/fxz.json",
+        "error": "JSON 解析失败"
+      },
+      {
+        "url": "http://tjf1100.serv00.net",
+        "error": "JSON 解析失败"
+      },
+      {
+        "url": "https://0.wudaozhe.net/5/x4all.json",
+        "error": "JSON 解析失败"
+      },
+      {
+        "url": "https://0.wudaozhe.net/5/x4pro.json",
+        "error": "JSON 解析失败"
+      },
+      {
+        "url": "https://3043.kstore.space/bhvip/bh/bh2.json",
         "error": "无法识别的格式"
       },
       {
-        "url": "http://饭太硬.top/tv",
-        "error": "RemoteDisconnected: Remote end closed connection without response"
+        "url": "https://3043.kstore.space/bhvip/bh/box.json",
+        "error": "无法识别的格式"
       },
       {
-        "url": "https://agit.ai/ddx/TVBox/raw/branch/master/d.json",
+        "url": "https://api.hgyx.vip/hgyx.json",
         "error": "JSON 解析失败"
       },
       {
-        "url": "https://gitlab.com/ygbh1/666/-/raw/main/dcang/ygbh.json",
-        "error": "HTTPError: HTTP Error 403: Forbidden"
+        "url": "https://chigua.eu.org",
+        "error": "无法识别的格式"
       },
       {
-        "url": "https://tv.nxog.top/apib.php?id=7",
-        "error": "HTTPError: HTTP Error 404: Not Found"
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/refs/heads/main/XC.json",
+        "error": "无法识别的格式"
       },
       {
-        "url": "https://weixine.net/ysc.json",
+        "url": "https://gitlab.com/lzc1021lzc/hjfggzs.hjys/-/raw/main/hjys.free.json",
         "error": "JSON 解析失败"
       },
       {
-        "url": "https://zzzzz.tv/tv/z.txt",
-        "error": "URLError: <urlopen error timed out>"
+        "url": "https://jihulab.com/ymz1231/xymz/-/raw/main/ymshaoer",
+        "error": "JSON 解析失败"
       }
     ]
   },
-  "candidates": 694,
-  "blocked_by_keyword": 75,
-  "tested": 619,
-  "test_ok": 203,
-  "too_slow": 6,
-  "unreachable": 410,
+  "candidates": 1499,
+  "blocked_by_keyword": 104,
+  "tested": 1395,
+  "test_ok": 819,
+  "too_slow": 414,
+  "unreachable": 162,
   "untestable": 0,
-  "duplicate_or_slower": 3,
-  "dropped_by_spider": 0,
+  "duplicate_or_slower": 619,
+  "dropped_by_spider": 295,
   "kept_sites": 200,
-  "kept_lives": 2,
+  "kept_lives": 21,
   "type_breakdown": {
-    "1": 22,
-    "3": 177,
+    "1": 10,
+    "3": 189,
     "0": 1
   },
   "subscription": {
@@ -72,10 +88,10 @@
   "status": "ok",
   "sanitize": {
     "rule": "免 jar：仅保留纯 HTTP API 站点",
-    "removed": 177,
-    "kept_sites": 23,
+    "removed": 189,
+    "kept_sites": 11,
     "type_breakdown": {
-      "1": 22,
+      "1": 10,
       "0": 1
     }
   }
