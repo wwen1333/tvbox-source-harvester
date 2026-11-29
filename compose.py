@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-聚玩盒子单仓 -> 影视仓「只要秒播 + APP」的精简配置
+聚玩盒子单仓 -> 影视仓配置（秒播 + APP + 分类齐全的采集站）
 
-为什么要合成一个仓：多仓模式下子仓内容是对方站点的，我们改不了；
-要按站点名删 4K、只留秒播/APP，就必须把站点拉下来自己筛，再带上这个仓的 spider。
+两件事：
+  A. 站点筛选：把底仓的站点拉下来，删掉全部 4K，只留名字含「秒播」或「APP」的。
+  B. 补分类：影视仓首页头部那排分类是「当前源自带的 class」，秒播/APP 源只有几类，
+     所以从所有单仓里收集纯采集站（type 0/1），挑类目多、响应快、没有伦理/擦边类目的
+     放到 sites 最前面，首页分类就多了。
 
-规则：
-  1. 抓 http://juwanhezi.com/jsonlist（首屏 + ajax 翻页）
-  2. 只留 data-status=0（自检正常）、名称/地址不含网盘猫眼等关键词的线路
-  3. 逐条选「基准仓」，要求：
-       - spider jar 实测可下载（Range 0-2047 + PK 文件头）
-       - 站点里网盘类占比 <= 20%
-       - 站点名带 4K 的一律丢掉
-       - 只保留站点名里含「秒播」或「APP」的（不区分大小写）
-       - 过滤后「秒播」和「APP」两类都有、且条数最多的仓胜出
-  4. 输出：spider 用该仓的 jar，sites 用过滤后的站点；顺带出一个 APP 专版
+为什么不能直接改多仓子仓：子仓内容是对方站点的，我们改不了，只能自己拉下来重组。
 """
 import datetime
 import json
@@ -23,6 +17,7 @@ import os
 import re
 import ssl
 import sys
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +29,12 @@ PROBE_UA = "okhttp/3.15.1"
 NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
+
+# 分类页里不想看到的类目（有这些就整个采集站不要）
+BANNED_CLASS = ("伦理", "擦边", "三级", "写真", "两性", "4k", "网盘", "磁力", "网赚")
+CMS_MIN_CLASSES = 12
+CMS_MAX_ELAPSED_MS = 1500
+CMS_PICK = 3
 
 NETDISK_HINTS = ("网盘", "alist", "pikpak", "115", "夸克", "quark", "迅雷", "xunlei",
                  "阿里云盘", "百度网盘", "uc网盘", "cloud.189", "磁力", "ed2k")
@@ -215,12 +216,82 @@ def evaluate(entry, kws, bad_jar_hints):
     if not jar_ok(spider):
         return dict(entry, reason="spider jar 不可下载")
 
+    # 没 jar、纯 CMS 的站点，用来凑首页分类
+    cms = [dict(x) for x in sites
+           if str(x.get("type") if x.get("type") is not None else "0") in ("0", "1")
+           and str(x.get("api") or "").strip().lower().startswith(("http://", "https://"))
+           and not str(x.get("jar") or "").strip()
+           and not blocked(str(x.get("name")) + " " + str(x.get("api")), NETDISK_HINTS)]
     kept = [s for s in sites if not is_fourk(s) and (is_miaobo(s) or is_app(s))]
     data["sites"] = kept
-    return dict(entry, spider=spider, config=data, sites=len(sites), kept=len(kept),
+    return dict(entry, spider=spider, config=data, cms=cms, sites=len(sites), kept=len(kept),
                 miaobo=sum(1 for s in kept if is_miaobo(s)),
                 app=sum(1 for s in kept if is_app(s)),
                 dropped_4k=sum(1 for s in sites if is_fourk(s)))
+
+
+def api_clean(api):
+    return re.sub(r"^https?://", "", str(api or "").strip().lower()).rstrip("/")
+
+
+def cms_classes(api):
+    """拉 CMS 的 ac=class，返回 (类目名列表, 耗时ms)。"""
+    base = str(api).strip()
+    for ac in ("class", "list"):
+        url = base + (("" if "?" in base else "?") + "ac=" + ac)
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA})
+            with urllib.request.urlopen(req, timeout=8, context=NO_VERIFY) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            continue
+        names = [str(c.get("type_name") or "").strip() for c in (data.get("class") or [])
+                 if isinstance(c, dict)]
+        names = [n for n in names if n]
+        if names:
+            return names, int((time.time() - t0) * 1000)
+    return None, 0
+
+
+def pick_cms_sources(verdicts):
+    """从所有单仓里收集纯采集站，挑类目多、响应快、没有敏感类目的几个。"""
+    uniq, seen = [], set()
+    for v in verdicts:
+        for s in v.get("cms") or []:
+            a = api_clean(s.get("api"))
+            if not a or a in seen:
+                continue
+            seen.add(a)
+            uniq.append(s)
+    print("[cms] 候选采集站 %d 个，开始测类目" % len(uniq))
+    if not uniq:
+        return []
+
+    def check(s):
+        names, ms = cms_classes(str(s.get("api")).strip())
+        if not names:
+            return None
+        if len(names) < CMS_MIN_CLASSES or ms > CMS_MAX_ELAPSED_MS:
+            return None
+        low = " ".join(names).lower()
+        if any(b in low for b in BANNED_CLASS):
+            return None
+        if not any(w in low for w in ("电影", "剧", "动漫")):
+            return None
+        out = dict(s)
+        out["class_count"] = len(names)
+        out["elapsed_ms"] = ms
+        out["class_names"] = names
+        return out
+
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        rows = [r for r in ex.map(check, uniq) if r]
+    rows.sort(key=lambda r: (-r["class_count"], r["elapsed_ms"]))
+    picked = rows[:CMS_PICK]
+    for r in picked:
+        print("[cms] 选中 %s：%d 个类目，%dms" % (r.get("name"), r["class_count"], r["elapsed_ms"]))
+    return picked
 
 
 def write_config(path, spider, data, sites):
@@ -261,6 +332,7 @@ def main():
         if "reason" not in v and v["kept"] == 0:
             v["reason"] = "过滤后没有秒播/APP 站点"
 
+    # 首选：秒播 + APP 两类都有，条数最多
     both = [v for v in ok if v["miaobo"] and v["app"]]
     both.sort(key=lambda v: (-v["kept"], v["speed"]))
     pool = both or ok
@@ -269,9 +341,16 @@ def main():
         return 1
     best = pool[0]
 
-    os.makedirs("output", exist_ok=True)
-    write_config("output/tvbox.json", best["spider"], best["config"], best["config"]["sites"])
+    cms_picked = pick_cms_sources(verdicts)
+    cms_sites = [{k: val for k, val in r.items()
+                  if k not in ("class_count", "elapsed_ms", "class_names")}
+                 for r in cms_picked]
+    main_sites = cms_sites + list(best["config"]["sites"])
 
+    os.makedirs("output", exist_ok=True)
+    write_config("output/tvbox.json", best["spider"], best["config"], main_sites)
+
+    # APP 专版：只留 APP 站点，取 APP 条数最多的仓
     appv = sorted([v for v in ok if v["app"]], key=lambda v: (-v["app"], v["speed"]))
     variants = []
     if appv:
@@ -279,11 +358,11 @@ def main():
         a_sites = [s for s in a["config"]["sites"] if is_app(s)]
         write_config("output/tvbox-app.json", a["spider"], a["config"], a_sites)
         variants.append({"file": "output/tvbox-app.json", "base": a["url"],
-                         "name": a["name"], "sites": len(a_sites)})
+                          "name": a["name"], "sites": len(a_sites)})
 
     summary = {
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "format": "单仓（仅秒播 + APP 站点，已删 4K）",
+        "format": "单仓（秒播 + APP 站点，已删 4K）+ 分类采集站",
         "list_url": LIST_URL,
         "listed": len(entries),
         "normal_non_netdisk": len(uniq),
@@ -292,6 +371,9 @@ def main():
                    "sites_total": best["sites"], "kept": best["kept"],
                    "miaobo": best["miaobo"], "app": best["app"],
                    "dropped_4k": best["dropped_4k"]},
+        "cms_sources": [{"name": r.get("name"), "api": r.get("api"),
+                         "classes": r["class_count"], "elapsed_ms": r["elapsed_ms"],
+                         "class_names": r["class_names"]} for r in cms_picked],
         "variants": variants,
         "ranking": [{"name": v["name"], "url": v["url"], "kept": v["kept"],
                      "miaobo": v["miaobo"], "app": v["app"],
@@ -300,8 +382,9 @@ def main():
         "rejected": [{"name": v["name"], "url": v["url"], "reason": v["reason"]} for v in bad],
     }
     json.dump(summary, open("output/summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print("[out] 基准仓 %s：%d 条（秒播 %d / APP %d，删 4K %d）"
-          % (best["name"], best["kept"], best["miaobo"], best["app"], best["dropped_4k"]))
+    print("[out] 基准仓 %s：%d 条（秒播 %d / APP %d，删 4K %d）+ 分类站 %d 个，共 %d 条站点"
+          % (best["name"], best["kept"], best["miaobo"], best["app"], best["dropped_4k"],
+             len(cms_sites), len(main_sites)))
     return 0
 
 
