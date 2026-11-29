@@ -6,8 +6,8 @@
 只留下 **HTTP 正常 + 响应 < 800ms + 内容能解析** 的源，最后合并成一份可直接导入影视仓的配置。
 
 最后还有一道**免 jar 清洗**：只保留纯 HTTP API 站点（`type` 为 0/1），把 `type:3`、
-`api` 是 `csp_` 类名或 `.js` / `.jar`、自带 `jar` 字段的站点全部剔掉，整份配置不需要加载任何
-spider jar，从根上避免影视仓报「jar加载失败」。
+`api` 是 `csp_` 类名或 `.js` / `.jar`、自带 `jar` 字段的站点全部剔掉，并对同一个 API 的多条
+重复条目去重，整份配置不需要加载任何 spider jar，从根上避免影视仓报「jar加载失败」。
 
 ## 订阅地址
 
@@ -35,8 +35,9 @@ https://cdn.jsdelivr.net/gh/wwen1333/tvbox-source-harvester@main/output/tvbox.js
 
 剩下的全是标准 CMS 接口（`type:1` JSON、`type:0` XML），影视仓、TVBox、各种魔改版都能直接吃，
 `output/tvbox.json` 里的 `spider` 字段也会被删掉，不会再指向一个可能已经失效的 jar。
+另外同一个 API 常被不同配置登记成多个名字（比如同一个 `bfzyapi.com` 出现 4、5 次），
+这些重复条目也会被合并成一条，省得搜索时同一个片源反复出现。
 
-代价是站点数量会少一些，换来的是**导入即用、不报错**。
 如果你自己的影视仓自带可用的 spider，想保留 jar 类站点，删掉 workflow 里的 `Jar-free sanitize` 步骤即可。
 
 ## 源从哪来
@@ -55,7 +56,7 @@ https://cdn.jsdelivr.net/gh/wwen1333/tvbox-source-harvester@main/output/tvbox.js
 
 1. `refresh_manifests.py` 重新采集 jsonlist 的单仓清单（只取「正常」线路），写进 `config.json`
 2. `harvester.py` 逐条抓取、展开、过滤、测速、合并
-3. `sanitize.py` 免 jar 清洗
+3. `sanitize.py` 免 jar 清洗 + 同 API 去重
 4. 有变化就自动提交 `output/`、`config.json`、`manifests_auto.json`
 
 ## 目录结构
@@ -64,7 +65,7 @@ https://cdn.jsdelivr.net/gh/wwen1333/tvbox-source-harvester@main/output/tvbox.js
 refresh_manifests.py         采集 juwanhezi.com/jsonlist 的单仓清单，写进 config.json
 manifests_auto.json          本次采集到的线路明细（名称/速度/自检状态），便于追溯
 harvester.py                 抓取 / 过滤 / 测速 / 合并，全部标准库，零依赖
-sanitize.py                  免 jar 清洗：只留纯 HTTP API 站点，删掉 spider 字段
+sanitize.py                  免 jar 清洗 + 同 API 去重
 config.json                  阈值、黑名单关键词、manifests（由采集脚本自动写入）
 sources.txt                  自己额外加的接口地址（一行一个，会和采集结果一起参与）
 output/tvbox.json            清洗后的可用配置（订阅地址指向它）
@@ -96,7 +97,7 @@ https://example.com/list.txt            # 纯地址清单
 | `request.workers` | 测速并发数 | 16 |
 | `request.probe_timeout` | 单次探测超时（秒） | 8 |
 | `blocklist_keywords` | 命中即剔除的关键词 | 网盘/夸克/阿里云盘/115/迅雷/猫眼… |
-| `max_sites` | 测速后最多保留多少条（按延迟从快到慢截断，清洗前） | 200 |
+| `max_sites` | 测速通过后最多保留多少条（0 = 不截断，交给清洗） | 0 |
 | `min_keep` | 清洗后可用源少于这个数就不覆盖上一份配置 | 5 |
 | `include_lives` | 是否一起收直播源 | true |
 
