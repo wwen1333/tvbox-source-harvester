@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-组装最终配置：一个「主仓」+ 合并来的纯 CMS 源。
+聚玩盒子单仓采集 -> 影视仓「多仓」配置
 
-为什么要主仓：影视仓（TVBox 系）的首页推荐、分类菜单、播放解析，靠的都是
-type:3 的 drpy / csp 站点，而这些站点必须配同一个 spider jar。不同仓的 jar 里的
-类名不同，一个配置只能有一个 spider，所以只能选一个仓当主仓，把它的站点和 jar
-整体保留；其它仓里不依赖 jar 的纯 CMS 站点（type 0/1）再合并进来。
+多仓格式（父配置只是一份清单，每个子项各带自己的 spider）：
+    {"urls": [{"url": "https://x.json", "name": "幸福年年"}, ...]}
+导入后在 App 里选择线路即可，某条线路坏了不影响其它线路。
 
-主仓选择：候选清单里逐个下载，校验 spider jar 真能下回来且是 zip（PK 开头），
-在能用的里面选站点最多的那个。
+流程：
+  1. 抓 http://juwanhezi.com/jsonlist（首屏 + ajax 翻页），取 name / url / data-status / data-speed
+  2. 只留 data-status=0（站点自检正常）且名称/地址不含网盘、猫眼等关键词的线路
+  3. 逐条拉取子配置并预检：
+       - 必须能解析出 sites（脏 JSON 先做一次清洗）
+       - 站点里网盘类占比 > 20% 的整仓剔除
+       - 带 spider 的，jar 必须实测能下载（Range 0-2047 + PK 头），否则剔除
+         （这类仓选中后就是「jar 加载失败」）
+  4. 按站点自检速度排序，写 output/tvbox.json + output/summary.json
 """
+import datetime
 import json
 import os
 import re
@@ -18,191 +25,218 @@ import ssl
 import sys
 import urllib.parse
 import urllib.request
-from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
-UA = "okhttp/3.15.1"
+LIST_URL = "https://juwanhezi.com/jsonlist"
+AJAX_URL = "https://juwanhezi.com/ajax/load"
+UA = "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/99.0 Mobile Safari/537.36"
+PROBE_UA = "okhttp/3.15.1"
 NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
 
+NETDISK_HINTS = ("网盘", "alist", "pikpak", "115", "夸克", "quark", "迅雷", "xunlei",
+                 "阿里云盘", "百度网盘", "uc网盘", "cloud.189", "磁力", "ed2k")
 
-def fetch(url, limit=600000):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=20, context=NO_VERIFY) as r:
-        return r.read(limit)
+
+def http(url, headers=None, timeout=15):
+    h = {"User-Agent": UA}
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout, context=NO_VERIFY) as r:
+        return r.status, r.read()
+
+
+ENTRY_RE = re.compile(
+    r'<label[^>]*class="col-sm-2 col-form-label"[^>]*>(?P<name>[^<]*)</label>'
+    r'.*?<input[^>]*value="(?P<url>[^"]+)"'
+    r'.*?data-name="(?P<dname>[^"]*)"\s+data-status="(?P<status>\d+)"\s+data-speed="(?P<speed>\d+)"',
+    re.S)
+
+
+def parse_entries(html):
+    out = []
+    for m in ENTRY_RE.finditer(html):
+        out.append({"name": (m.group("dname") or m.group("name") or "").strip(),
+                    "url": m.group("url").replace("&amp;", "&").strip(),
+                    "status": int(m.group("status")),
+                    "speed": int(m.group("speed"))})
+    return out
+
+
+def collect_list():
+    _, body = http(LIST_URL)
+    entries = parse_entries(body.decode("utf-8", "ignore"))
+    for page in range(2, 20):
+        form = urllib.parse.urlencode({"page": "source", "type": "one", "action": "load",
+                                       "paged": str(page), "append": "list-home"})
+        try:
+            req = urllib.request.Request(
+                AJAX_URL, data=form.encode(),
+                headers={"User-Agent": UA, "X-Requested-With": "XMLHttpRequest",
+                         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                         "Referer": LIST_URL})
+            with urllib.request.urlopen(req, timeout=15, context=NO_VERIFY) as r:
+                more = parse_entries(r.read().decode("utf-8", "ignore"))
+        except Exception as e:
+            print("[list] page %d 失败: %s" % (page, e))
+            break
+        if not more:
+            break
+        entries.extend(more)
+    return entries
+
+
+def strip_json_noise(text):
+    """尽量把脏配置洗成合法 JSON：去 BOM、注释、字符串内裸换行、尾逗号。"""
+    text = text.lstrip("\ufeff").strip()
+    out, i, n, in_str, esc = [], 0, len(text), False, False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if esc:
+                out.append(ch)
+                esc = False
+            elif ch == "\\":
+                out.append(ch)
+                esc = True
+            elif ch == '"':
+                out.append(ch)
+                in_str = False
+            elif ch in "\r\n":
+                out.append("\\n")
+            elif ch == "\t":
+                out.append("\\t")
+            else:
+                out.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = n if j < 0 else j + 2
+            continue
+        out.append(ch)
+        i += 1
+    return re.sub(r",\s*([}\]   ])", r"\1", "".join(out))
+
+
+def load_config(url):
+    try:
+        _, body = http(url, timeout=15)
+    except Exception:
+        return None
+    text = body.decode("utf-8", "ignore")
+    for attempt in (text, strip_json_noise(text)):
+        start = attempt.find("{")
+        if start < 0:
+            continue
+        try:
+            data = json.loads(attempt[start:])
+        except Exception:
+            continue
+        if isinstance(data, dict):
+            return data
+    return None
+
+
+def abs_ref(value, base):
+    if not isinstance(value, str) or not value.strip():
+        return value
+    if value.strip().startswith(("http://", "https://", "csp_", "clan://")):
+        return value
+    return urllib.parse.urljoin(base, value)
 
 
 def jar_ok(url, timeout=12):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": "bytes=0-2047"})
+        req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA, "Range": "bytes=0-2047"})
         with urllib.request.urlopen(req, timeout=timeout, context=NO_VERIFY) as r:
             return r.status in (200, 206) and r.read(2048)[:4] == b"PK\x03\x04"
     except Exception:
         return False
 
 
-def abs_ref(value, base):
-    if not isinstance(value, str):
-        return value
-    s = value.strip()
-    if not s or s.startswith(("http://", "https://", "csp_", "clan://")):
-        return value
-    return urllib.parse.urljoin(base, s)
+def blocked(blob, kws):
+    low = str(blob).lower()
+    return any(k and k in low for k in kws)
 
 
-def api_key(api):
-    a = re.sub(r"^https?://", "", str(api or "").strip().lower())
-    return re.sub(r"[?&]ac=list$", "", a).rstrip("/")
-
-
-def site_sig(s):
-    """CMS 站点按 API 去重；drpy / csp 站点共用同一个 api 路径，必须按 key 去重，
-    否则上百个 drpy 站点会被压成一条。"""
-    t = str(s.get("type") if s.get("type") is not None else "0").strip()
-    if t in ("0", "1"):
-        return "api:" + api_key(s.get("api"))
-    return "k:" + str(s.get("key") or s.get("name") or "").strip().lower()
-
-
-def blocked(site, kws):
-    blob = " ".join(str(site.get(k) or "") for k in
-                    ("name", "key", "api", "ext", "jar", "playerType")).lower()
-    return any(k and k in blob for k in kws)
-
-
-def load_manifest(url):
-    data = json.loads(fetch(url).decode("utf-8", "ignore").lstrip("\ufeff").strip())
-    if not isinstance(data, dict):
-        return None
-    sites = data.get("sites") or []
+def probe(entry, kws, bad_jar_hints=()):
+    data = load_config(entry["url"])
+    if not data:
+        return dict(entry, reason="配置不可解析（加密或非 JSON）")
+    sites = [x for x in (data.get("sites") or []) if isinstance(x, dict)]
+    if not sites:
+        return dict(entry, reason="无站点")
+    nd = sum(1 for x in sites if blocked(
+        " ".join(str(x.get(k) or "") for k in ("name", "key", "api", "ext", "jar")), NETDISK_HINTS))
+    if nd and nd / len(sites) > 0.2:
+        return dict(entry, reason="网盘类站点 %d/%d" % (nd, len(sites)))
     spider = str(data.get("spider") or "").split(";md5;")[0].strip()
-    spider_abs = abs_ref(spider, url) if spider else ""
-    return {"url": url, "data": data, "sites": sites, "spider": spider_abs}
+    if spider:
+        spider = abs_ref(spider, entry["url"])
+        if any(h and h in spider.lower() for h in bad_jar_hints):
+            return dict(entry, reason="jar 会弹「非原版 App」提示")
+        if not jar_ok(spider):
+            return dict(entry, reason="spider jar 不可下载")
+    return dict(entry, sites=len(sites),
+                drpy=sum(1 for x in sites if str(x.get("type")) == "3"), spider=spider)
 
 
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     os.chdir(base)
     cfg = json.load(open("config.json", encoding="utf-8"))
-    kws = [str(k).lower() for k in cfg.get("blocklist_keywords") or []]
+    kws = [str(k).lower() for k in (cfg.get("blocklist_keywords") or [])]
+    bad_jars = [str(k).lower() for k in (cfg.get("exclude_spider_hints") or [])]
 
-    harv_path = os.path.join("output", "tvbox.json")
-    cms_sites = []
-    harv_lives = []
-    if os.path.exists(harv_path):
-        harv = json.load(open(harv_path, encoding="utf-8"))
-        harv_lives = harv.get("lives") or []
-        for s in harv.get("sites") or []:
-            t = str(s.get("type") if s.get("type") is not None else "0").strip()
-            api = str(s.get("api") or "").strip()
-            if t in ("0", "1") and api.lower().startswith(("http://", "https://")) \
-                    and not str(s.get("jar") or "").strip() and not blocked(s, kws):
-                cms_sites.append(dict(s))
-        print("[compose] harvester 侧 CMS 源 %d 条" % len(cms_sites))
-
-    candidates = list(cfg.get("primary_candidates") or []) + list(cfg.get("manifests") or [])
-    seen_url, best, scanned = set(), None, 0
-    for url in candidates:
-        if url in seen_url:
+    entries = collect_list()
+    uniq, seen = [], set()
+    for e in entries:
+        if not e["url"] or e["url"] in seen or e["status"] != 0:
             continue
-        seen_url.add(url)
-        try:
-            m = load_manifest(url)
-        except Exception:
+        if blocked(e["name"], kws) or blocked(e["url"], kws):
             continue
-        if not m or not m["sites"]:
-            continue
-        scanned += 1
-        t3 = sum(1 for s in m["sites"] if str(s.get("type")) == "3")
-        if t3 == 0:
-            continue
-        if m["spider"] and jar_ok(m["spider"]):
-            score = (len(m["sites"]), t3)
-            print("[compose] 候选 %d sites / %d drpy | jar OK | %s" % (len(m["sites"]), t3, url[:58]))
-            if best is None or score > best[0]:
-                best = (score, m)
-        if scanned >= 12 and best is not None:
-            break
+        seen.add(e["url"])
+        uniq.append(e)
+    print("[list] 共 %d 条线路，自检正常且非网盘 %d 条" % (len(entries), len(uniq)))
 
-    if best is None:
-        print("[compose] 没找到 jar 可用的主仓，保持 harvester 原输出")
-        return 0
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        verdicts = list(ex.map(lambda e: probe(e, kws, bad_jars), uniq))
 
-    primary = best[1]
-    print("[compose] 主仓选定: %s" % primary["url"])
-    print("[compose] spider: %s" % primary["spider"][:90])
+    ok = [v for v in verdicts if "reason" not in v]
+    bad = [v for v in verdicts if "reason" in v]
+    ok.sort(key=lambda v: v["speed"])
+    print("[probe] 通过 %d 条，剔除 %d 条" % (len(ok), len(bad)))
 
-    p_sites, seen_sig = [], set()
-    for s in primary["sites"]:
-        if not isinstance(s, dict):
-            continue
-        s = dict(s)
-        for k in ("api", "jar", "spider"):
-            if k in s:
-                s[k] = abs_ref(s.get(k), primary["url"])
-        if isinstance(s.get("ext"), str):
-            s["ext"] = abs_ref(s["ext"], primary["url"])
-        if blocked(s, kws):
-            continue
-        sig = site_sig(s)
-        if sig in seen_sig:
-            continue
-        seen_sig.add(sig)
-        s["name"] = s.get("name") or s.get("key") or ""
-        p_sites.append(s)
+    os.makedirs("output", exist_ok=True)
+    json.dump({"urls": [{"url": v["url"], "name": v["name"]} for v in ok]},
+              open("output/tvbox.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
-    merged = list(p_sites)
-    for s in cms_sites:
-        sig = site_sig(s)
-        k = api_key(s.get("api"))
-        if not k or sig in seen_sig:
-            continue
-        seen_sig.add(sig)
-        merged.append(s)
-
-    max_sites = int(cfg.get("max_sites") or 0)
-    if max_sites > 0:
-        merged = merged[:max_sites]
-
-    out = {"spider": primary["spider"]}
-    src = primary["data"]
-    for key in ("parses", "flags", "rules", "wallpaper", "logo"):
-        val = src.get(key)
-        if val:
-            out[key] = val
-    out["sites"] = merged
-
-    seen_live, lives = set(), []
-    for lv in list(src.get("lives") or []) + list(harv_lives):
-        if not isinstance(lv, dict):
-            continue
-        u = str(lv.get("url") or "").strip()
-        if not u or u in seen_live or blocked(lv, kws):
-            continue
-        seen_live.add(u)
-        lives.append(dict(lv))
-    if lives:
-        out["lives"] = lives
-
-    json.dump(out, open(harv_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-
-    types = Counter(str(s.get("type")) for s in merged)
-    sum_path = os.path.join("output", "summary.json")
-    if os.path.exists(sum_path):
-        summary = json.load(open(sum_path, encoding="utf-8"))
-        summary["compose"] = {
-            "rule": "主仓(含 spider + drpy 站点) + 其它仓测速通过的 CMS 源",
-            "primary": primary["url"],
-            "spider": primary["spider"],
-            "primary_sites": len(p_sites),
-            "merged_cms": len(merged) - len(p_sites),
-            "kept_sites": len(merged),
-            "type_breakdown": dict(types),
-        }
-        json.dump(summary, open(sum_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-
-    print("[compose] 主仓站点 %d + 并入 CMS %d = %d 条，类型 %s"
-          % (len(p_sites), len(merged) - len(p_sites), len(merged), dict(types)))
+    summary = {
+        "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "format": "多仓（urls 列表）",
+        "list_url": LIST_URL,
+        "listed": len(entries),
+        "normal_non_netdisk": len(uniq),
+        "kept": len(ok),
+        "dropped": len(bad),
+        "items": [{"name": v["name"], "url": v["url"], "speed_ms": v["speed"],
+                   "sites": v["sites"], "drpy": v["drpy"], "spider": v["spider"]} for v in ok],
+        "rejected": [{"name": v["name"], "url": v["url"], "reason": v["reason"]} for v in bad],
+    }
+    json.dump(summary, open("output/summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print("[out] %d 个单仓 -> output/tvbox.json" % len(ok))
     return 0
 
 
