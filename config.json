@@ -1,0 +1,75 @@
+{
+  "_说明": "manifests 为内置接口清单（多仓/单仓地址均可，程序会自动递归展开）；sources.txt 里你自己加的源会一起参与。",
+  "manifests": [
+    "https://raw.githubusercontent.com/Newtxin/tvbox/main/2.json",
+    "https://cdn.jsdelivr.net/gh/Newtxin/tvbox@main/2.json",
+    "http://home.jundie.top:81/top98.json",
+    "https://agit.ai/ddx/TVBox/raw/branch/master/d.json",
+    "https://gitlab.com/ygbh1/666/-/raw/main/dcang/ygbh.json",
+    "https://tv.nxog.top/apib.php?id=7",
+    "http://饭太硬.top/tv",
+    "http://肥猫.live",
+    "https://zzzzz.tv/tv/z.txt",
+    "http://pandown.pro/tvbox/tvbox.json",
+    "https://weixine.net/ysc.json",
+    "http://mdxgh.tpddns.cn:9999/mdxgh"
+  ],
+  "discover_repos": [
+    "Newtxin/tvbox@main"
+  ],
+  "request": {
+    "timeout": 12,
+    "probe_timeout": 8,
+    "attempts": 2,
+    "workers": 16,
+    "user_agent": "okhttp/3.15.1"
+  },
+  "test": {
+    "max_latency_ms": 800,
+    "lives_max_latency_ms": 1500,
+    "min_body_bytes": 120
+  },
+  "blocklist_keywords": [
+    "网盘",
+    "云盘",
+    "夸克",
+    "quark",
+    "uc网盘",
+    "ucvip",
+    "drive.uc",
+    "阿里云盘",
+    "aliyundrive",
+    "aliyun",
+    "alipan",
+    "百度网盘",
+    "baidupan",
+    "天翼",
+    "cloud.189",
+    "115网盘",
+    "115.com",
+    "迅雷",
+    "xunlei",
+    "pikpak",
+    "猫妖",
+    "磁力",
+    "magnet",
+    "ed2k",
+    "电驴",
+    "alist",
+    "小雅",
+    "盘它"
+  ],
+  "include_lives": true,
+  "max_sites": 80,
+  "min_keep": 5,
+  "max_depth": 3,
+  "max_manifests": 60,
+  "repo": "",
+  "branch": "main",
+  "output": {
+    "dir": "output",
+    "config": "output/tvbox.json",
+    "report": "output/report.csv",
+    "summary": "output/summary.json"
+  }
+}

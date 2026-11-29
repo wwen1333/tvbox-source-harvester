@@ -1,0 +1,66 @@
+name: daily-harvest
+
+on:
+  schedule:
+    # 每天北京时间 05:00（UTC 21:00，前一天）跑一次
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "harvester.py"
+      - "config.json"
+      - "sources.txt"
+      - ".github/workflows/daily.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Harvest & speed test
+        id: run
+        continue-on-error: true
+        run: python harvester.py --config config.json --sources sources.txt
+
+      - name: Show result
+        if: always()
+        run: |
+          echo "--- summary ---"
+          cat output/summary.json || true
+          echo "--- kept sites (top 20) ---"
+          head -n 21 output/report.csv 2>/dev/null | tail -n 20 || true
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "tvbox-harvester-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add output/
+          if git diff --cached --quiet; then
+            echo "本次结果与上次一致，无需提交"
+          else
+            git commit -m "chore: 更新接口配置 $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
+
+      - name: Fail if too few sources
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::本次可用源不足 min_keep，已保留上一份配置，请查看 output/summary.json"
+          exit 1

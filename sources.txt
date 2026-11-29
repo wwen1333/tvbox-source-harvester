@@ -1,0 +1,10 @@
+# 自己加的影视仓 / TVBox 接口地址，一行一个。
+# 支持三种写法，程序都能识别并自动递归展开（多仓、单仓、纯地址清单均可）：
+#
+#   https://example.com/tvbox.json
+#   我的多仓|https://example.com/dcang.json
+#   https://example.com/interface.txt
+#
+# 以 # 开头的是注释，不会抓取。改动后等下次自动运行，或在 Actions 页面手动 Run workflow。
+
+# ---- 在这里往下加 ----

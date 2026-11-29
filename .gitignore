@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.log
+.venv/
+tools_inspect.py
+tools_check_cfg.py
