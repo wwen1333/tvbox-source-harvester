@@ -1,5 +1,5 @@
 {
-  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。max_sites=0 表示测速通过后不截断，由 sanitize.py 清洗后再定最终条数。站点只保留纯 HTTP API（type 0/1）；spider_jars 是候选 spider jar，sanitize.py 会逐个探测，挑一个真能下载的写进配置，避免影视仓报「jar加载失败」。",
+  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。compose.py 会从 primary_candidates 里选一个 spider jar 真能下载的主仓（保留它的 drpy 站点，首页数据就是它们来的），再把其它仓里测速通过的纯 CMS 源（type 0/1）合并进来。",
   "manifests": [
     "http://150.158.52.248/tgyg/bbm.json",
     "http://47.96.82.41:5188/svip/svip.json",
@@ -43,13 +43,14 @@
     "https://zhangqun1818.serv00.net/zq/api.json",
     "http://tjf1100.serv00.net"
   ],
-  "discover_repos": [],
-  "spider_jars": [
-    "https://jihulab.com/clear1/yingmi/-/raw/main/jar/fan.jar",
-    "https://bitbucket.org/guot55/ygbh/raw/main/pro/jar/vox.jar",
-    "https://gh-proxy.com/raw.githubusercontent.com/CandyMuj/ResourceInterface/main/TVBox/candymuj.jar",
-    "https://szyyds.cn/tv/x.jpg"
+  "primary_candidates": [
+    "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
+    "http://150.158.52.248/tgyg/bbm.json",
+    "https://9280.kstore.vip/aiwex.json",
+    "https://9763.kstore.vip/aowu.json",
+    "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json"
   ],
+  "discover_repos": [],
   "request": {
     "timeout": 12,
     "probe_timeout": 8,

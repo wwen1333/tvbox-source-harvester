@@ -10,6 +10,7 @@ on:
     paths:
       - "harvester.py"
       - "refresh_manifests.py"
+      - "compose.py"
       - "sanitize.py"
       - "config.json"
       - "sources.txt"
@@ -44,9 +45,9 @@ jobs:
         continue-on-error: true
         run: python harvester.py --config config.json --sources sources.txt
 
-      - name: Jar-free sanitize
+      - name: Compose final config
         if: always()
-        run: python sanitize.py
+        run: python compose.py
 
       - name: Show result
         if: always()
