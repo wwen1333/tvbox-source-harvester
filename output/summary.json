@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-29 11:57:20",
+  "generated_at": "2026-11-29 11:59:05",
   "format": "多仓（urls 列表）",
   "list_url": "https://juwanhezi.com/jsonlist",
   "listed": 78,
   "normal_non_netdisk": 42,
-  "kept": 20,
-  "dropped": 22,
+  "kept": 22,
+  "dropped": 20,
   "items": [
     {
       "name": "幸福年年",
@@ -22,6 +22,14 @@
       "sites": 18,
       "drpy": 17,
       "spider": "http://47.96.82.41:5188/svip/svip.jar"
+    },
+    {
+      "name": "刺桐娱乐",
+      "url": "https://www.cttv.vip/ys/json/ctys.json",
+      "speed_ms": 81,
+      "sites": 51,
+      "drpy": 6,
+      "spider": ""
     },
     {
       "name": "机缘巧盒凯弟1",
@@ -128,6 +136,14 @@
       "spider": "https://gh-proxy.com/raw.githubusercontent.com/CandyMuj/ResourceInterface/main/TVBox/candymuj.jar"
     },
     {
+      "name": "香雅晴线",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "speed_ms": 839,
+      "sites": 48,
+      "drpy": 47,
+      "spider": "https://gh-proxy.com/https:/raw.githubusercontent.com/xyq254245/xyqonlinerule/main/custom_spider.jar"
+    },
+    {
       "name": "周J线路",
       "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/box",
       "speed_ms": 847,
@@ -170,11 +186,6 @@
   ],
   "rejected": [
     {
-      "name": "刺桐娱乐",
-      "url": "https://www.cttv.vip/ys/json/ctys.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
       "name": "俊佬在线",
       "url": "http://home.jundie.top:81/top98.json",
       "reason": "spider jar 不可下载"
@@ -197,7 +208,7 @@
     {
       "name": "小盒子4K",
       "url": "http://xhztv.top/4k.json",
-      "reason": "配置不可解析（加密或非 JSON）"
+      "reason": "spider jar 不可下载"
     },
     {
       "name": "少儿频道",
@@ -242,11 +253,6 @@
     {
       "name": "南风线路",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/refs/heads/main/XC.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "香雅晴线",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
