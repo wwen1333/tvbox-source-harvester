@@ -1,5 +1,5 @@
 {
-  "_说明": "manifests 为内置接口清单（多仓/单仓地址均可，程序会自动递归展开）；sources.txt 里你自己加的源会一起参与。",
+  "_说明": "manifests 为内置接口清单（多仓/单仓地址均可，程序会自动递归展开）；sources.txt 里你自己加的源会一起参与。程序只会保留纯 HTTP API 站点（type 0/1），type 3 等需 spider jar 的站点在 sanitize.py 阶段剔除，避免影视仓报「jar加载失败」。",
   "manifests": [
     "https://raw.githubusercontent.com/Newtxin/tvbox/main/2.json",
     "https://cdn.jsdelivr.net/gh/Newtxin/tvbox@main/2.json",
@@ -61,7 +61,7 @@
     "盘它"
   ],
   "include_lives": true,
-  "max_sites": 80,
+  "max_sites": 200,
   "min_keep": 5,
   "max_depth": 3,
   "max_manifests": 60,

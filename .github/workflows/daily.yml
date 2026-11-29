@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "harvester.py"
+      - "sanitize.py"
       - "config.json"
       - "sources.txt"
       - ".github/workflows/daily.yml"
@@ -38,12 +39,16 @@ jobs:
         continue-on-error: true
         run: python harvester.py --config config.json --sources sources.txt
 
+      - name: Jar-free sanitize
+        if: always()
+        run: python sanitize.py
+
       - name: Show result
         if: always()
         run: |
           echo "--- summary ---"
           cat output/summary.json || true
-          echo "--- kept sites (top 20) ---"
+          echo "--- report head ---"
           head -n 21 output/report.csv 2>/dev/null | tail -n 20 || true
 
       - name: Commit results
