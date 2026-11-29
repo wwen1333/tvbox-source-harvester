@@ -1,8 +1,9 @@
 # 影视仓接口自动抓取（每日一次 · 自动测速 · 去网盘与猫眼 · 免 jar）
 
-每天自动抓取若干个影视仓 / TVBox 接口，递归展开多仓里的子仓，剔除**网盘类**与**猫眼**类资源，
-并发的给每条源测速，只留下 **HTTP 正常 + 响应 < 800ms + 内容能解析** 的源，最后合并成一份
-可直接导入影视仓的配置。
+源来自 **聚玩盒子单仓清单**（https://juwanhezi.com/jsonlist）：程序每天自动重新采集该页面的
+全部线路（页面首屏只渲染 20 条，其余走 AJAX 翻页），只留下站点自检为「正常」的单仓地址，
+再逐条抓取、递归展开、去重、测速，剔除**网盘类**与**猫眼**类资源，
+只留下 **HTTP 正常 + 响应 < 800ms + 内容能解析** 的源，最后合并成一份可直接导入影视仓的配置。
 
 最后还有一道**免 jar 清洗**：只保留纯 HTTP API 站点（`type` 为 0/1），把 `type:3`、
 `api` 是 `csp_` 类名或 `.js` / `.jar`、自带 `jar` 字段的站点全部剔掉，整份配置不需要加载任何
@@ -35,21 +36,37 @@ https://cdn.jsdelivr.net/gh/wwen1333/tvbox-source-harvester@main/output/tvbox.js
 剩下的全是标准 CMS 接口（`type:1` JSON、`type:0` XML），影视仓、TVBox、各种魔改版都能直接吃，
 `output/tvbox.json` 里的 `spider` 字段也会被删掉，不会再指向一个可能已经失效的 jar。
 
-代价是站点数量会少一些（目前约 20–30 条稳定源 + 直播源），换来的是**导入即用、不报错**。
+代价是站点数量会少一些，换来的是**导入即用、不报错**。
 如果你自己的影视仓自带可用的 spider，想保留 jar 类站点，删掉 workflow 里的 `Jar-free sanitize` 步骤即可。
+
+## 源从哪来
+
+`https://juwanhezi.com/jsonlist` 的「单仓」清单。该页面首屏只渲染 20 条，其余由 `POST /ajax/load`
+翻页返回，`refresh_manifests.py` 会一直翻到没有新条目为止（目前 78 条线路上下）。每次采集会：
+
+- 只保留站点自检标记为「正常」的线路（异常的那些通常 403/404/超时，拉也是白拉）
+- 按页面给出的响应速度从快到慢排序写进 `config.json`
+- 完整明细留在 `manifests_auto.json`，方便看出哪条被跳过
 
 ## 每天什么时候跑
 
 `.github/workflows/daily.yml` 里 `cron: "0 21 * * *"`，即 **北京时间每天 05:00**。
-也可以在仓库 Actions 页面点 `Run workflow` 手动立刻跑一次。
+也可以在仓库 Actions 页面点 `Run workflow` 手动立刻跑一次。每次运行的顺序是：
+
+1. `refresh_manifests.py` 重新采集 jsonlist 的单仓清单（只取「正常」线路），写进 `config.json`
+2. `harvester.py` 逐条抓取、展开、过滤、测速、合并
+3. `sanitize.py` 免 jar 清洗
+4. 有变化就自动提交 `output/`、`config.json`、`manifests_auto.json`
 
 ## 目录结构
 
 ```
+refresh_manifests.py         采集 juwanhezi.com/jsonlist 的单仓清单，写进 config.json
+manifests_auto.json          本次采集到的线路明细（名称/速度/自检状态），便于追溯
 harvester.py                 抓取 / 过滤 / 测速 / 合并，全部标准库，零依赖
 sanitize.py                  免 jar 清洗：只留纯 HTTP API 站点，删掉 spider 字段
-config.json                  内置清单、阈值、黑名单关键词
-sources.txt                  自己加的接口地址（一行一个）
+config.json                  阈值、黑名单关键词、manifests（由采集脚本自动写入）
+sources.txt                  自己额外加的接口地址（一行一个，会和采集结果一起参与）
 output/tvbox.json            清洗后的可用配置（订阅地址指向它）
 output/report.csv            每条源的测速明细：延迟、HTTP 状态、判定、剔除原因
 output/summary.json          本轮统计：清单成功数、候选数、各状态数量、清洗后剩余、订阅链接
@@ -58,7 +75,7 @@ output/summary.json          本轮统计：清单成功数、候选数、各状
 
 ## 自己加源
 
-编辑 `sources.txt`，一行一个，三种写法都认：
+编辑 `sources.txt`，一行一个，三种写法都认（会叠加在采集结果之上）：
 
 ```
 https://example.com/tvbox.json          # 单仓
@@ -89,6 +106,7 @@ https://example.com/list.txt            # 纯地址清单
 ## 本地跑（推荐，测速最准）
 
 ```powershell
+python refresh_manifests.py
 python harvester.py --config config.json --sources sources.txt --repo OWNER/REPO
 python sanitize.py
 ```
@@ -105,3 +123,4 @@ python sanitize.py
    连通不代表每条片源都能播，个别源可能搜到片但播放失败。
 3. 大量源在 800ms 内不达标属于正常现象，`max_latency_ms` 调到 1200 会明显多留一部分。
 4. 免 jar 清洗会让站点数明显少于原始候选数：`type:3` 的 drpy / csp 站点本来就是影视仓崩溃的主要来源。
+5. 采集页的「正常/异常」是站点自检的瞬时结果，后续会变化；每天都会重新采一次，所以死源会被自动换掉。

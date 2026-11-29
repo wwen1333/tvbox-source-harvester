@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "harvester.py"
+      - "refresh_manifests.py"
       - "sanitize.py"
       - "config.json"
       - "sources.txt"
@@ -34,6 +35,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Refresh single-repo list
+        continue-on-error: true
+        run: python refresh_manifests.py
+
       - name: Harvest & speed test
         id: run
         continue-on-error: true
@@ -56,7 +61,7 @@ jobs:
         run: |
           git config user.name "tvbox-harvester-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add output/
+          git add output/ config.json manifests_auto.json
           if git diff --cached --quiet; then
             echo "本次结果与上次一致，无需提交"
           else
