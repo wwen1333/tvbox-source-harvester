@@ -6,7 +6,7 @@
 影视仓 / TVBox 在导入一份含 type:3（或 api 为 csp_ 类名 / .js / .jar）站点、
 却没有可用 spider 的配置时，会直接报「jar加载失败」，整份配置不可用。
 本脚本只保留「纯 HTTP API」站点（type 0/1 且 api 是 http/https 地址），
-并对同一 API 的多条重复条目去重，使配置在任何版本的影视仓里都不需要加载 jar。
+并对同一 API（忽略 http/https 差异）的多条重复条目去重。
 """
 import json
 import os
@@ -52,10 +52,12 @@ def main():
         else:
             kept.append(s)
 
-    # 同一 API 被多个配置登记成不同名字时只留一条（保留排序在前的，即最快的一条）
+    # 同一 API 被多个配置登记成不同名字时只留一条（保留排序在前的，即最快的一条）；
+    # 比较时忽略 http/https 与末尾斜杠，避免同一接口的两种写法都留下
     seen_api, kept_unique, api_dups = set(), [], []
     for s in kept:
-        key = re.sub(r"[?&]ac=list$", "", str(s.get("api") or "").strip().lower()).rstrip("/")
+        key = re.sub(r"^https?://", "", str(s.get("api") or "").strip().lower())
+        key = re.sub(r"[?&]ac=list$", "", key).rstrip("/")
         if not key:
             kept_unique.append(s)
             continue
@@ -82,7 +84,7 @@ def main():
         with open(sum_path, "r", encoding="utf-8") as f:
             summary = json.load(f)
         summary["sanitize"] = {
-            "rule": "免 jar + 同 API 去重",
+            "rule": "免 jar + 同 API 去重（忽略 http/https）",
             "removed": len(removed),
             "dropped_same_api": len(api_dups),
             "kept_sites": len(kept),
