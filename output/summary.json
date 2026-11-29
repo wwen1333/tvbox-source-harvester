@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-29 12:36:55",
+  "generated_at": "2026-11-29 12:42:46",
   "format": "单仓（秒播 + APP 站点，已删 4K）+ 分类采集站",
   "list_url": "https://juwanhezi.com/jsonlist",
   "listed": 78,
   "normal_non_netdisk": 42,
-  "candidates": 11,
+  "candidates": 12,
   "chosen": {
     "name": "嗷呜2线",
     "url": "https://9763.kstore.vip/aowu.json",
@@ -20,7 +20,7 @@
       "name": "🍀暴风APP",
       "api": "https://app.bfzyapi.com/api.php/provide/vod",
       "classes": 49,
-      "elapsed_ms": 579,
+      "elapsed_ms": 316,
       "class_names": [
         "电影片",
         "动作片",
@@ -77,7 +77,7 @@
       "name": "暴風",
       "api": "https://bfzyapi.com/api.php/provide/vod",
       "classes": 49,
-      "elapsed_ms": 606,
+      "elapsed_ms": 340,
       "class_names": [
         "电影片",
         "动作片",
@@ -134,7 +134,7 @@
       "name": "影视 | 暴風[直连]",
       "api": "https://bfzyapi.com/api.php/provide/vod/?ac=list",
       "classes": 49,
-      "elapsed_ms": 634,
+      "elapsed_ms": 377,
       "class_names": [
         "电影片",
         "动作片",
@@ -279,6 +279,15 @@
       "speed_ms": 243
     },
     {
+      "name": "挺好分享",
+      "url": "https://ztha.top/TVBox/thdjk.json",
+      "kept": 3,
+      "miaobo": 3,
+      "app": 0,
+      "dropped_4k": 1,
+      "speed_ms": 313
+    },
+    {
       "name": "X4菠菜园",
       "url": "https://0.wudaozhe.net/5/x4.json",
       "kept": 1,
@@ -332,11 +341,6 @@
       "name": "心魔在线",
       "url": "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
       "reason": "jar 会弹「非原版 App」提示"
-    },
-    {
-      "name": "挺好分享",
-      "url": "https://ztha.top/TVBox/thdjk.json",
-      "reason": "配置不可解析（加密或非 JSON）"
     },
     {
       "name": "小盒子4K",
