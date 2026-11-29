@@ -127,7 +127,19 @@ def strip_json_noise(text):
             continue
         out.append(ch)
         i += 1
-    return re.sub(r",\s*([}\]   ])", r"\1", "".join(out))
+    text = "".join(out)
+    res, k, m = [], 0, len(text)
+    while k < m:
+        if text[k] == ",":
+            j = k + 1
+            while j < m and text[j] in " \t\r\n":
+                j += 1
+            if j < m and text[j] in "}]":
+                k += 1
+                continue
+        res.append(text[k])
+        k += 1
+    return "".join(res)
 
 
 def load_config(url):
