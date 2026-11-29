@@ -6,7 +6,7 @@
 两件事：
   A. 站点筛选：把底仓的站点拉下来，删掉全部 4K，只留名字含「秒播」或「APP」的。
   B. 补分类：影视仓首页头部那排分类是「当前源自带的 class」，秒播/APP 源只有几类，
-     所以从所有单仓里收集纯采集站（type 0/1），挑类目多、响应快、没有伦理/理论片类目的
+     所以从所有单仓里收集纯采集站（type 0/1），挑类目多、点开有内容、没有擦边类目的
      放到 sites 最前面，首页分类就多了。
 
 为什么不能直接改多仓子仓：子仓内容是对方站点的，我们改不了，只能自己拉下来重组。
@@ -30,10 +30,13 @@ NO_VERIFY = ssl.create_default_context()
 NO_VERIFY.check_hostname = False
 NO_VERIFY.verify_mode = ssl.CERT_NONE
 
-BANNED_CLASS = ("伦理", "理论片", "擦边", "三级", "写真", "两性", "福利", "情色", "成人",
-                "4k", "网盘", "磁力", "网赚")
+# 只留一个字面“伦理片”的站还能忍（主流 31 类）；出现擦边/三级/写真这类就整站不要
+HARD_BANNED_CLASS = ("理论片", "擦边", "三级", "写真", "两性", "福利", "情色", "成人",
+                     "4k", "网盘", "磁力", "网赚")
 CMS_MIN_CLASSES = 12
 CMS_MAX_ELAPSED_MS = 1500
+CMS_MIN_ITEMS = 10
+CMS_MAX_DETAIL_MS = 4500
 CMS_PICK = 3
 
 NETDISK_HINTS = ("网盘", "alist", "pikpak", "115", "夸克", "quark", "迅雷", "xunlei",
@@ -261,8 +264,29 @@ def cms_classes(api):
     return None, 0
 
 
+def cms_detail(api):
+    """拉一次分类首页列表，返回 (条数, 耗时ms)。优先 detail，退回 videolist/list。"""
+    base = str(api).strip()
+    best = (0, 99999)
+    for ac in ("ac=detail&pg=1", "ac=videolist&pg=1", "ac=list&pg=1"):
+        url = base + (("&" if "?" in base else "?") + ac)
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": PROBE_UA})
+            with urllib.request.urlopen(req, timeout=10, context=NO_VERIFY) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            continue
+        n = len(data.get("list") or []) if isinstance(data, dict) else 0
+        ms = int((time.time() - t0) * 1000)
+        if n >= CMS_MIN_ITEMS and ms < best[1]:
+            best = (n, ms)
+            break
+    return best
+
+
 def pick_cms_sources(verdicts):
-    """从所有单仓里收集纯采集站，挑类目多、响应快、没有敏感类目的几个。"""
+    """从所有单仓里收集纯采集站，挑类目多、点开有内容、没有擦边类目的几个。"""
     uniq, seen = [], set()
     for v in verdicts:
         for s in v.get("cms") or []:
@@ -276,18 +300,28 @@ def pick_cms_sources(verdicts):
         return []
 
     def check(s, min_classes, max_ms):
-        names, ms = cms_classes(str(s.get("api")).strip())
+        api = str(s.get("api")).strip()
+        names, ms = cms_classes(api)
         if not names or len(names) < min_classes or ms > max_ms:
             return None
         low = " ".join(names).lower()
-        if any(b in low for b in BANNED_CLASS):
+        if any(b in low for b in HARD_BANNED_CLASS):
             return None
         if not any(w in low for w in ("电影", "剧", "动漫")):
+            return None
+        # 关键：分类点开必须有内容。像 xy.183933.xyz 那类站 ac=class 有类目、
+        # ac=detail 却返回空列表，表现就是“头部菜单有分类、点进去没数据”。
+        items, det_ms = cms_detail(api)
+        if items < CMS_MIN_ITEMS or det_ms > CMS_MAX_DETAIL_MS:
+            print("[cms] 跳过 %s：%d 类但列表只拿到 %d 条 / %dms"
+                  % (s.get("name"), len(names), items, det_ms))
             return None
         out = dict(s)
         out["class_count"] = len(names)
         out["elapsed_ms"] = ms
         out["class_names"] = names
+        out["items"] = items
+        out["detail_ms"] = det_ms
         return out
 
     with ThreadPoolExecutor(max_workers=12) as ex:
@@ -296,8 +330,8 @@ def pick_cms_sources(verdicts):
         print("[cms] 严格条件没挑到，放宽到 >=10 类 / <=2500ms")
         with ThreadPoolExecutor(max_workers=8) as ex:
             rows = [r for r in ex.map(lambda s: check(s, 10, 2500), uniq) if r]
-    rows.sort(key=lambda r: (-r["class_count"], r["elapsed_ms"]))
-    # 同一套类目的站（同一家采集只是域名不同）只留一个，别在首页刷三个一样的分类条
+    rows.sort(key=lambda r: (r["detail_ms"], -r["class_count"]))
+    # 同一套类目的站（同一家采集，只是域名不同）只留一个，别在首页刷三个一样的分类条
     picked, seen_sig = [], set()
     for r in rows:
         sig = "|".join(sorted(r["class_names"]))
@@ -308,7 +342,8 @@ def pick_cms_sources(verdicts):
         if len(picked) >= CMS_PICK:
             break
     for r in picked:
-        print("[cms] 选中 %s：%d 个类目，%dms" % (r.get("name"), r["class_count"], r["elapsed_ms"]))
+        print("[cms] 选中 %s：%d 个类目 / %dms，首页 %d 条"
+              % (r.get("name"), r["class_count"], r["elapsed_ms"], r["items"]))
     return picked
 
 
@@ -359,9 +394,8 @@ def main():
     best = pool[0]
 
     cms_picked = pick_cms_sources(verdicts)
-    cms_sites = [{k: val for k, val in r.items()
-                  if k not in ("class_count", "elapsed_ms", "class_names")}
-                 for r in cms_picked]
+    drop_keys = ("class_count", "elapsed_ms", "class_names", "items", "detail_ms")
+    cms_sites = [{k: val for k, val in r.items() if k not in drop_keys} for r in cms_picked]
     main_sites = cms_sites + list(best["config"]["sites"])
 
     os.makedirs("output", exist_ok=True)
@@ -389,6 +423,7 @@ def main():
                    "dropped_4k": best["dropped_4k"]},
         "cms_sources": [{"name": r.get("name"), "api": r.get("api"),
                          "classes": r["class_count"], "elapsed_ms": r["elapsed_ms"],
+                         "items": r["items"], "detail_ms": r["detail_ms"],
                          "class_names": r["class_names"]} for r in cms_picked],
         "variants": variants,
         "ranking": [{"name": v["name"], "url": v["url"], "kept": v["kept"],
