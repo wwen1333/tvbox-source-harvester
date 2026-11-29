@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-29 13:03:06",
+  "generated_at": "2026-11-29 13:06:16",
   "format": "单仓（秒播 + APP 站点，已删 4K）+ 分类采集站",
   "list_url": "https://juwanhezi.com/jsonlist",
   "listed": 78,
   "normal_non_netdisk": 42,
-  "candidates": 11,
+  "candidates": 9,
   "chosen": {
     "name": "周J线路",
     "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/box",
@@ -20,9 +20,9 @@
       "name": "🍀U酷资源88",
       "api": "https://api.ukuapi88.com/api.php/provide/vod",
       "classes": 29,
-      "elapsed_ms": 141,
+      "elapsed_ms": 93,
       "items": 20,
-      "detail_ms": 126,
+      "detail_ms": 63,
       "class_names": [
         "电影",
         "电视剧",
@@ -59,9 +59,9 @@
       "name": "🍀天涯海角",
       "api": "https://tyyszyapi.com/api.php/provide/vod",
       "classes": 39,
-      "elapsed_ms": 188,
+      "elapsed_ms": 191,
       "items": 20,
-      "detail_ms": 196,
+      "detail_ms": 150,
       "class_names": [
         "电影",
         "电视剧",
@@ -105,18 +105,17 @@
       ]
     },
     {
-      "name": "ikun | 采集",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/",
-      "classes": 53,
-      "elapsed_ms": 584,
+      "name": "🍀非凡线路1",
+      "api": "http://ffzy1.tv/api.php/provide/vod",
+      "classes": 31,
+      "elapsed_ms": 659,
       "items": 20,
-      "detail_ms": 235,
+      "detail_ms": 158,
       "class_names": [
-        "电影",
+        "电影片",
         "连续剧",
-        "综艺",
-        "动漫",
-        "伦理片",
+        "综艺片",
+        "动漫片",
         "动作片",
         "喜剧片",
         "爱情片",
@@ -124,20 +123,11 @@
         "恐怖片",
         "剧情片",
         "战争片",
-        "惊悚片",
-        "家庭片",
-        "古装片",
-        "历史片",
-        "悬疑片",
-        "犯罪片",
-        "灾难片",
-        "记录片",
-        "短片",
-        "动画片",
         "国产剧",
         "香港剧",
         "韩国剧",
         "欧美剧",
+        "记录片",
         "台湾剧",
         "日本剧",
         "海外剧",
@@ -147,24 +137,12 @@
         "日韩综艺",
         "欧美综艺",
         "国产动漫",
+        "日韩动漫",
         "欧美动漫",
-        "日本动漫",
-        "体育",
-        "足球",
-        "内地明星",
-        "港台明星",
-        "爽文短剧",
-        "德甲",
-        "意甲",
-        "英超",
-        "西甲",
-        "法甲",
-        "NBA",
-        "CBA",
-        "LPL",
-        "WCBA",
-        "篮球",
-        "里番动漫"
+        "港台动漫",
+        "海外动漫",
+        "伦理片",
+        "短剧"
       ]
     }
   ],
@@ -185,24 +163,6 @@
       "app": 19,
       "dropped_4k": 24,
       "speed_ms": 56
-    },
-    {
-      "name": "王二小备用",
-      "url": "https://9280.kstore.vip/aiwex.json",
-      "kept": 18,
-      "miaobo": 18,
-      "app": 0,
-      "dropped_4k": 18,
-      "speed_ms": 266
-    },
-    {
-      "name": "牛二线路",
-      "url": "https://9280.kstore.space/wex.json",
-      "kept": 18,
-      "miaobo": 18,
-      "app": 0,
-      "dropped_4k": 18,
-      "speed_ms": 410
     },
     {
       "name": "王二小（新）",
@@ -319,6 +279,11 @@
       "reason": "jar 会弹「非原版 App」提示"
     },
     {
+      "name": "王二小备用",
+      "url": "https://9280.kstore.vip/aiwex.json",
+      "reason": "spider jar 不可下载"
+    },
+    {
       "name": "小盒子4K",
       "url": "http://xhztv.top/4k.json",
       "reason": "spider jar 不可下载"
@@ -327,6 +292,11 @@
       "name": "少儿频道",
       "url": "https://jihulab.com/ymz1231/xymz/-/raw/main/ymshaoer",
       "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
+      "name": "牛二线路",
+      "url": "https://9280.kstore.space/wex.json",
+      "reason": "spider jar 不可下载"
     },
     {
       "name": "高天流云",
