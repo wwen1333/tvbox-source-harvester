@@ -1,5 +1,5 @@
 {
-  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。程序只会保留纯 HTTP API 站点（type 0/1），type 3 等需 spider jar 的站点在 sanitize.py 阶段剔除，避免影视仓报「jar加载失败」。",
+  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。max_sites=0 表示测速通过后不截断，由 sanitize.py 清洗后再定最终条数；程序只会保留纯 HTTP API 站点（type 0/1），type 3 等需 spider jar 的站点在 sanitize.py 阶段剔除，避免影视仓报「jar加载失败」。",
   "manifests": [
     "http://150.158.52.248/tgyg/bbm.json",
     "http://47.96.82.41:5188/svip/svip.json",
@@ -88,7 +88,7 @@
     "盘它"
   ],
   "include_lives": true,
-  "max_sites": 200,
+  "max_sites": 0,
   "min_keep": 5,
   "max_depth": 3,
   "max_manifests": 200,
