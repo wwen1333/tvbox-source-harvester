@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 10:58:26",
-  "run_seconds": 133.8,
+  "generated_at": "2026-11-29 11:05:54",
+  "run_seconds": 94.8,
   "thresholds": {
     "max_latency_ms": 800.0,
     "attempts": 2,
@@ -68,18 +68,18 @@
   "candidates": 1499,
   "blocked_by_keyword": 104,
   "tested": 1395,
-  "test_ok": 837,
-  "too_slow": 395,
+  "test_ok": 1021,
+  "too_slow": 211,
   "unreachable": 163,
   "untestable": 0,
-  "duplicate_or_slower": 365,
-  "dropped_by_spider": 306,
-  "kept_sites": 472,
-  "kept_lives": 23,
+  "duplicate_or_slower": 545,
+  "dropped_by_spider": 473,
+  "kept_sites": 476,
+  "kept_lives": 22,
   "type_breakdown": {
-    "1": 104,
-    "3": 367,
-    "0": 1
+    "1": 100,
+    "3": 374,
+    "0": 2
   },
   "subscription": {
     "raw": "https://raw.githubusercontent.com/wwen1333/tvbox-source-harvester/main/output/tvbox.json",
@@ -87,12 +87,13 @@
   },
   "status": "ok",
   "sanitize": {
-    "rule": "免 jar：仅保留纯 HTTP API 站点",
-    "removed": 367,
-    "kept_sites": 105,
+    "rule": "免 jar + 同 API 去重",
+    "removed": 374,
+    "dropped_same_api": 42,
+    "kept_sites": 60,
     "type_breakdown": {
-      "1": 104,
-      "0": 1
+      "1": 58,
+      "0": 2
     }
   }
 }
