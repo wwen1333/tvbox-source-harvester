@@ -1,5 +1,5 @@
 {
-  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。max_sites=0 表示测速通过后不截断，由 sanitize.py 清洗后再定最终条数；程序只会保留纯 HTTP API 站点（type 0/1），type 3 等需 spider jar 的站点在 sanitize.py 阶段剔除，避免影视仓报「jar加载失败」。",
+  "_说明": "manifests 由 refresh_manifests.py 每天自动从 juwanhezi.com/jsonlist 采集的单仓清单写入；sources.txt 里你自己加的源会一起参与。max_sites=0 表示测速通过后不截断，由 sanitize.py 清洗后再定最终条数。站点只保留纯 HTTP API（type 0/1）；spider_jars 是候选 spider jar，sanitize.py 会逐个探测，挑一个真能下载的写进配置，避免影视仓报「jar加载失败」。",
   "manifests": [
     "http://150.158.52.248/tgyg/bbm.json",
     "http://47.96.82.41:5188/svip/svip.json",
@@ -44,6 +44,12 @@
     "http://tjf1100.serv00.net"
   ],
   "discover_repos": [],
+  "spider_jars": [
+    "https://jihulab.com/clear1/yingmi/-/raw/main/jar/fan.jar",
+    "https://bitbucket.org/guot55/ygbh/raw/main/pro/jar/vox.jar",
+    "https://gh-proxy.com/raw.githubusercontent.com/CandyMuj/ResourceInterface/main/TVBox/candymuj.jar",
+    "https://szyyds.cn/tv/x.jpg"
+  ],
   "request": {
     "timeout": 12,
     "probe_timeout": 8,
