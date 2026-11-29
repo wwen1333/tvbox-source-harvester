@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 10:53:15",
-  "run_seconds": 105.1,
+  "generated_at": "2026-11-29 10:58:26",
+  "run_seconds": 133.8,
   "thresholds": {
     "max_latency_ms": 800.0,
     "attempts": 2,
@@ -68,17 +68,17 @@
   "candidates": 1499,
   "blocked_by_keyword": 104,
   "tested": 1395,
-  "test_ok": 819,
-  "too_slow": 414,
-  "unreachable": 162,
+  "test_ok": 837,
+  "too_slow": 395,
+  "unreachable": 163,
   "untestable": 0,
-  "duplicate_or_slower": 619,
-  "dropped_by_spider": 295,
-  "kept_sites": 200,
-  "kept_lives": 21,
+  "duplicate_or_slower": 365,
+  "dropped_by_spider": 306,
+  "kept_sites": 472,
+  "kept_lives": 23,
   "type_breakdown": {
-    "1": 10,
-    "3": 189,
+    "1": 104,
+    "3": 367,
     "0": 1
   },
   "subscription": {
@@ -88,10 +88,10 @@
   "status": "ok",
   "sanitize": {
     "rule": "免 jar：仅保留纯 HTTP API 站点",
-    "removed": 189,
-    "kept_sites": 11,
+    "removed": 367,
+    "kept_sites": 105,
     "type_breakdown": {
-      "1": 10,
+      "1": 104,
       "0": 1
     }
   }
