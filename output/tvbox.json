@@ -86,20 +86,29 @@
       ]
     },
     {
-      "key": "非凡",
-      "name": "影视 | 非凡[直连]",
+      "key": "天涯采集",
+      "name": "影视 | 天涯",
       "type": 1,
-      "api": "http://ffzy.tv/api.php/provide/vod/",
+      "api": "http://tyyszy.com/api.php/provide/vod",
+      "style": {
+        "type": "rect",
+        "ratio": 1.33
+      },
       "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "feifan",
+      "name": "🍀非凡资源",
+      "type": 1,
+      "api": "http://ffzy5.tv/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
       "categories": [
-        "动作片",
-        "喜剧片",
-        "爱情片",
-        "科幻片",
-        "恐怖片",
-        "剧情片",
-        "战争片",
-        "国产剧",
         "香港剧",
         "韩国剧",
         "欧美剧",
@@ -108,6 +117,15 @@
         "日本剧",
         "海外剧",
         "泰国剧",
+        "动漫片",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
         "大陆综艺",
         "港台综艺",
         "日韩综艺",
@@ -116,19 +134,9 @@
         "日韩动漫",
         "欧美动漫",
         "港台动漫",
-        "海外动漫"
+        "海外动漫",
+        "短剧"
       ]
-    },
-    {
-      "key": "电影天堂",
-      "name": "影视 | 电影天堂",
-      "type": 1,
-      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1,
-      "playerType": 2
     },
     {
       "name": "🚀┃韩剧┃秒播",
