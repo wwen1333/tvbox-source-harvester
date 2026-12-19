@@ -47,15 +47,6 @@
   "logo": "https://file.icve.com.cn/file_doc/945/35/EC508FBD046D33EC4832BB76B63B6C94.gif",
   "sites": [
     {
-      "key": "U酷资源",
-      "name": "U酷资源┃刺桐",
-      "type": 1,
-      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
-      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
-      "searchable": 1,
-      "quickSearch": 1
-    },
-    {
       "key": "非凡",
       "name": "影视 | 非凡[直连]",
       "type": 1,
@@ -88,6 +79,15 @@
         "港台动漫",
         "海外动漫"
       ]
+    },
+    {
+      "key": "天涯资源",
+      "name": "天涯资源┃刺桐",
+      "type": 1,
+      "api": "https://tyyszyapi.com/api.php/provide/vod/",
+      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
+      "searchable": 1,
+      "quickSearch": 1
     },
     {
       "key": "电影天堂",
