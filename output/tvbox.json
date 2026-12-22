@@ -47,6 +47,15 @@
   "logo": "https://file.icve.com.cn/file_doc/945/35/EC508FBD046D33EC4832BB76B63B6C94.gif",
   "sites": [
     {
+      "key": "U酷资源",
+      "name": "U酷资源┃刺桐",
+      "type": 1,
+      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
+      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
+      "searchable": 1,
+      "quickSearch": 1
+    },
+    {
       "key": "天涯采集",
       "name": "影视 | 天涯",
       "type": 1,
@@ -101,15 +110,6 @@
         "海外动漫",
         "短剧"
       ]
-    },
-    {
-      "key": "U酷资源",
-      "name": "U酷资源┃刺桐",
-      "type": 1,
-      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
-      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
-      "searchable": 1,
-      "quickSearch": 1
     },
     {
       "name": "📦┃师兄┃APP",
