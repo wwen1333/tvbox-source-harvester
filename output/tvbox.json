@@ -47,15 +47,6 @@
   "logo": "https://file.icve.com.cn/file_doc/945/35/EC508FBD046D33EC4832BB76B63B6C94.gif",
   "sites": [
     {
-      "key": "U酷资源",
-      "name": "U酷资源┃刺桐",
-      "type": 1,
-      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
-      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
-      "searchable": 1,
-      "quickSearch": 1
-    },
-    {
       "key": "天涯采集",
       "name": "影视 | 天涯",
       "type": 1,
@@ -71,10 +62,24 @@
       "playerType": 2
     },
     {
-      "key": "量子",
-      "name": "量子 | 采集",
+      "key": "电影天堂",
+      "name": "影视 | 电影天堂",
       "type": 1,
-      "api": "https://lzzyapi.com/api.php/provide/vod/"
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "U酷资源",
+      "name": "U酷资源┃刺桐",
+      "type": 1,
+      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
+      "url": "https://jkk.zyzqcb.cc/jkk.php?url=",
+      "searchable": 1,
+      "quickSearch": 1
     },
     {
       "name": "📦┃师兄┃APP",

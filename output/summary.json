@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-25 01:05:40",
+  "generated_at": "2026-12-26 00:55:29",
   "format": "单仓（秒播 + APP 站点，已删 4K）+ 分类采集站",
   "list_url": "https://juwanhezi.com/jsonlist",
   "listed": 79,
   "normal_non_netdisk": 43,
   "candidates": 13,
   "chosen": {
-    "name": "嗷呜备用",
+    "name": "嗷呜2线",
     "url": "https://9763.kstore.vip/aowu.json",
     "spider": "https://nos.netease.com/vcloud-statistic/nrtc/e9f0b09b-f21d-4da7-935d-5c23f864a50b.png",
     "sites_total": 88,
@@ -17,52 +17,12 @@
   },
   "cms_sources": [
     {
-      "name": "U酷资源┃刺桐",
-      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
-      "classes": 30,
-      "elapsed_ms": 152,
-      "items": 20,
-      "detail_ms": 93,
-      "class_names": [
-        "电影",
-        "电视剧",
-        "综艺",
-        "动漫",
-        "动作片",
-        "喜剧片",
-        "爱情片",
-        "科幻片",
-        "恐怖片",
-        "剧情片",
-        "战争片",
-        "国产剧",
-        "港澳剧",
-        "日剧",
-        "欧美剧",
-        "动漫电影",
-        "台湾剧",
-        "韩剧",
-        "泰剧",
-        "记录片",
-        "伦理片",
-        "资讯",
-        "新闻资讯",
-        "预告资讯",
-        "影视资讯",
-        "明星资讯",
-        "短剧",
-        "奇幻片",
-        "犯罪片",
-        "海外剧"
-      ]
-    },
-    {
       "name": "影视 | 天涯",
       "api": "http://tyyszy.com/api.php/provide/vod",
       "classes": 39,
-      "elapsed_ms": 148,
+      "elapsed_ms": 212,
       "items": 20,
-      "detail_ms": 212,
+      "detail_ms": 233,
       "class_names": [
         "电影",
         "电视剧",
@@ -106,12 +66,12 @@
       ]
     },
     {
-      "name": "量子 | 采集",
-      "api": "https://lzzyapi.com/api.php/provide/vod/",
-      "classes": 40,
-      "elapsed_ms": 287,
+      "name": "影视 | 电影天堂",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "classes": 32,
+      "elapsed_ms": 932,
       "items": 20,
-      "detail_ms": 269,
+      "detail_ms": 298,
       "class_names": [
         "电影片",
         "连续剧",
@@ -143,16 +103,48 @@
         "港台动漫",
         "海外动漫",
         "伦理片",
-        "电影解说",
-        "体育",
-        "足球",
-        "篮球",
-        "网球",
-        "斯诺克",
-        "预告片",
         "短剧",
-        "动画片",
-        "AI漫剧"
+        "动画片"
+      ]
+    },
+    {
+      "name": "U酷资源┃刺桐",
+      "api": "https://api.ukuapi88.com/api.php/provide/vod/",
+      "classes": 30,
+      "elapsed_ms": 321,
+      "items": 20,
+      "detail_ms": 333,
+      "class_names": [
+        "电影",
+        "电视剧",
+        "综艺",
+        "动漫",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "港澳剧",
+        "日剧",
+        "欧美剧",
+        "动漫电影",
+        "台湾剧",
+        "韩剧",
+        "泰剧",
+        "记录片",
+        "伦理片",
+        "资讯",
+        "新闻资讯",
+        "预告资讯",
+        "影视资讯",
+        "明星资讯",
+        "短剧",
+        "奇幻片",
+        "犯罪片",
+        "海外剧"
       ]
     }
   ],
@@ -172,16 +164,16 @@
       "miaobo": 0,
       "app": 49,
       "dropped_4k": 0,
-      "speed_ms": 322
+      "speed_ms": 531
     },
     {
-      "name": "王二小备用",
-      "url": "https://9280.kstore.vip/aiwex.json",
+      "name": "软件小哥",
+      "url": "http://47.96.82.41:5188/svip/svip.json",
       "kept": 21,
       "miaobo": 21,
       "app": 0,
-      "dropped_4k": 18,
-      "speed_ms": 187
+      "dropped_4k": 0,
+      "speed_ms": 59
     },
     {
       "name": "王二小（新）",
@@ -190,7 +182,7 @@
       "miaobo": 21,
       "app": 0,
       "dropped_4k": 18,
-      "speed_ms": 207
+      "speed_ms": 587
     },
     {
       "name": "牛二线路",
@@ -199,7 +191,16 @@
       "miaobo": 21,
       "app": 0,
       "dropped_4k": 18,
-      "speed_ms": 372
+      "speed_ms": 676
+    },
+    {
+      "name": "王二小备用",
+      "url": "https://9280.kstore.vip/aiwex.json",
+      "kept": 21,
+      "miaobo": 21,
+      "app": 0,
+      "dropped_4k": 18,
+      "speed_ms": 791
     },
     {
       "name": "幸福年年",
@@ -208,16 +209,16 @@
       "miaobo": 0,
       "app": 19,
       "dropped_4k": 24,
-      "speed_ms": 67
+      "speed_ms": 70
     },
     {
-      "name": "嗷呜备用",
+      "name": "嗷呜2线",
       "url": "https://9763.kstore.vip/aowu.json",
       "kept": 14,
       "miaobo": 4,
       "app": 10,
       "dropped_4k": 0,
-      "speed_ms": 149
+      "speed_ms": 132
     },
     {
       "name": "周J线路",
@@ -226,16 +227,7 @@
       "miaobo": 2,
       "app": 5,
       "dropped_4k": 2,
-      "speed_ms": 794
-    },
-    {
-      "name": "软件小哥",
-      "url": "http://47.96.82.41:5188/svip/svip.json",
-      "kept": 4,
-      "miaobo": 0,
-      "app": 4,
-      "dropped_4k": 1,
-      "speed_ms": 66
+      "speed_ms": 731
     },
     {
       "name": "机缘巧盒凯弟1",
@@ -244,7 +236,7 @@
       "miaobo": 0,
       "app": 4,
       "dropped_4k": 3,
-      "speed_ms": 124
+      "speed_ms": 126
     },
     {
       "name": "小马线路",
@@ -253,7 +245,7 @@
       "miaobo": 4,
       "app": 0,
       "dropped_4k": 1,
-      "speed_ms": 251
+      "speed_ms": 229
     },
     {
       "name": "挺好分享",
@@ -262,16 +254,7 @@
       "miaobo": 3,
       "app": 0,
       "dropped_4k": 1,
-      "speed_ms": 211
-    },
-    {
-      "name": "Clun在线",
-      "url": "https://clun.top/box.json",
-      "kept": 1,
-      "miaobo": 0,
-      "app": 1,
-      "dropped_4k": 1,
-      "speed_ms": 946
+      "speed_ms": 244
     },
     {
       "name": "X4菠菜园",
@@ -280,7 +263,16 @@
       "miaobo": 0,
       "app": 1,
       "dropped_4k": 0,
-      "speed_ms": 1046
+      "speed_ms": 866
+    },
+    {
+      "name": "Clun在线",
+      "url": "https://clun.top/box.json",
+      "kept": 1,
+      "miaobo": 0,
+      "app": 1,
+      "dropped_4k": 1,
+      "speed_ms": 933
     }
   ],
   "rejected": [
@@ -305,16 +297,6 @@
       "reason": "过滤后没有秒播/APP 站点"
     },
     {
-      "name": "夏夏影视",
-      "url": "https://11405.kstore.space/xiaye/qk4k.json",
-      "reason": "过滤后没有秒播/APP 站点"
-    },
-    {
-      "name": "短剧频道",
-      "url": "http://box.ufuzi.com/tv/qq/短剧频道/api.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
       "name": "动漫专属",
       "url": "https://www.yingm.cc/dm/dm.json",
       "reason": "过滤后没有秒播/APP 站点"
@@ -325,13 +307,28 @@
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
+      "name": "短剧频道",
+      "url": "http://box.ufuzi.com/tv/qq/短剧频道/api.json",
+      "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
       "name": "少儿频道",
       "url": "https://jihulab.com/ymz1231/xymz/-/raw/main/ymshaoer",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
+      "name": "夏夏影视",
+      "url": "https://11405.kstore.space/xiaye/qk4k.json",
+      "reason": "过滤后没有秒播/APP 站点"
+    },
+    {
       "name": "宝盒线路2026",
       "url": "https://3043.kstore.space/bhvip/bh/bh2.json",
+      "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
+      "name": "分享者",
+      "url": "http://hucongrong.web3v.work/风水/fxz/fxz.json",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
@@ -340,23 +337,18 @@
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
-      "name": "宝盒备用",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json",
-      "reason": "网盘类站点 16/77"
+      "name": "南风线路",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/refs/heads/main/XC.json",
+      "reason": "配置不可解析（加密或非 JSON）"
     },
     {
-      "name": "高天流云",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "name": "FongMI线路",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json",
       "reason": "过滤后没有秒播/APP 站点"
     },
     {
       "name": "嗨哥魔改",
       "url": "https://api.hgyx.vip/hgyx.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "X4菠菜园增强",
-      "url": "https://0.wudaozhe.net/5/x4pro.json",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
@@ -370,33 +362,8 @@
       "reason": "过滤后没有秒播/APP 站点"
     },
     {
-      "name": "zhangqun1818",
-      "url": "http://zhangqun1818.serv00.net/zq/api.json",
-      "reason": "过滤后没有秒播/APP 站点"
-    },
-    {
-      "name": "FongMI线路",
-      "url": "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json",
-      "reason": "过滤后没有秒播/APP 站点"
-    },
-    {
-      "name": "南风线路",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/refs/heads/main/XC.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "香雅晴线",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
-      "reason": "过滤后没有秒播/APP 站点"
-    },
-    {
-      "name": "分享者",
-      "url": "http://hucongrong.web3v.work/风水/fxz/fxz.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "饭太硬4",
-      "url": "http://fty.888484.xyz/tv",
+      "name": "分享在线",
+      "url": "http://hucongrong.web3v.work/%E9%A3%8E%E6%B0%B4/fxz/fxz.json",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
@@ -405,13 +372,48 @@
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
-      "name": "分享在线",
-      "url": "http://hucongrong.web3v.work/%E9%A3%8E%E6%B0%B4/fxz/fxz.json",
+      "name": "香雅晴线",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "reason": "过滤后没有秒播/APP 站点"
+    },
+    {
+      "name": "zhangqun1818",
+      "url": "http://zhangqun1818.serv00.net/zq/api.json",
+      "reason": "过滤后没有秒播/APP 站点"
+    },
+    {
+      "name": "宝盒备用",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json",
+      "reason": "网盘类站点 16/77"
+    },
+    {
+      "name": "高天流云",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "reason": "过滤后没有秒播/APP 站点"
+    },
+    {
+      "name": "饭太硬4",
+      "url": "http://fty.888484.xyz/tv",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
       "name": "X4菠菜园全量",
       "url": "https://0.wudaozhe.net/5/x4all.json",
+      "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
+      "name": "X4菠菜园增强",
+      "url": "https://0.wudaozhe.net/5/x4pro.json",
+      "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
+      "name": "雷蒙影视",
+      "url": "https://raw.githubusercontent.com/n3rddd/N3RD/master/JN/lemj.json",
+      "reason": "配置不可解析（加密或非 JSON）"
+    },
+    {
+      "name": "传说线路",
+      "url": "http://tjf1100.serv00.net",
       "reason": "配置不可解析（加密或非 JSON）"
     },
     {
@@ -422,16 +424,6 @@
     {
       "name": "东篱在线",
       "url": "https://chigua.eu.org",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "月光宝盒1",
-      "url": "https://raw.githubusercontent.com/guot55/yg/refs/heads/main/ygbox.json",
-      "reason": "配置不可解析（加密或非 JSON）"
-    },
-    {
-      "name": "传说线路",
-      "url": "http://tjf1100.serv00.net",
       "reason": "配置不可解析（加密或非 JSON）"
     }
   ]
